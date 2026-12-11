@@ -2143,7 +2143,7 @@
             <div class="section-eyebrow">Portal Configuration</div>
             <h2>Settings, Profile Media &amp; Data Controls</h2>
             <p style="color:var(--muted);font-size:0.9rem;margin-top:4px;">
-              Manage profile pictures, display comfort, care benchmarks, Helping Hand AI, and local JSON backups.
+              Manage profile pictures, display comfort, care benchmarks, Helping Hand AI, local backups, and optional cloud sync.
             </p>
           </div>
           <span class="badge b-good">Auto-Saved Locally</span>
@@ -2318,13 +2318,54 @@
             <button type="button" onclick="confirmAction('clearLogs')">Clear Daily Logs &amp; Chat</button>
             <button type="button" class="danger-soft" onclick="confirmAction('resetAll')">Reset to Sample Demo</button>
           </div>
+
+          <div class="card" style="grid-column: 1 / -1;">
+            <div class="section-header">
+              <div>
+                <div class="section-eyebrow">Optional Cloud Backup</div>
+                <h3>Supabase Account &amp; Sync</h3>
+              </div>
+              <span class="badge b-neutral" id="cloud-sync-badge">Local-only mode</span>
+            </div>
+            <p style="color:var(--muted);font-size:0.86rem;">
+              Your app stays usable without an account. When configured, sign in to keep this device's app data in your own Supabase account. Your Gemini API key is never uploaded.
+            </p>
+            <div id="cloud-sync-status" class="card-subtle" role="status" aria-live="polite">
+              Supabase has not been configured. Your data continues to be stored in this browser.
+            </div>
+            <form id="cloud-auth-form" onsubmit="return false;" style="display:grid;gap:12px;max-width:520px;">
+              <label class="field">Email
+                <input id="cloud-auth-email" type="email" autocomplete="email" required />
+              </label>
+              <label class="field">Password
+                <input id="cloud-auth-password" type="password" autocomplete="current-password" minlength="6" required />
+              </label>
+              <div class="chips">
+                <button type="button" class="primary" id="cloud-sign-in-btn" onclick="handleCloudAuth('signIn')">Sign in</button>
+                <button type="button" id="cloud-sign-up-btn" onclick="handleCloudAuth('signUp')">Create account</button>
+              </div>
+            </form>
+            <div id="cloud-user-controls" class="chips" style="display:none;">
+              <span id="cloud-account-email" style="align-self:center;color:var(--muted);"></span>
+              <button type="button" onclick="checkCloudSync()">Check sync status</button>
+              <button type="button" onclick="handleCloudSignOut()">Sign out</button>
+            </div>
+            <div id="cloud-sync-choice" class="card-subtle" style="display:none;">
+              <strong id="cloud-sync-choice-title">Choose which data to keep</strong>
+              <p id="cloud-sync-choice-description" style="color:var(--muted);font-size:0.86rem;"></p>
+              <div class="chips">
+                <button type="button" class="primary" id="cloud-use-local-btn" onclick="useLocalDataForCloud()">Use this device's data</button>
+                <button type="button" id="cloud-use-cloud-btn" onclick="useCloudDataOnDevice()">Use cloud data on this device</button>
+                <button type="button" onclick="keepCloudSyncPaused()">Keep local-only</button>
+              </div>
+            </div>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer no-print">
-    <div><strong>Mediwind</strong> · Paediatric Care &amp; Family Health Portal · Stored locally (<code>mediwind_v1</code>)</div>
+    <div><strong>Mediwind</strong> · Paediatric Care &amp; Family Health Portal · Stored locally with optional Supabase sync</div>
     <div class="chips">
       <button type="button" class="pillar-link" onclick="switchView('doctor')">Print Doctor Summary</button>
       <span style="color:var(--border);">|</span>
@@ -2346,12 +2387,27 @@
 
   <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
 
+  <script src="./supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     /* ========================================================================
        MEDIWIND APPLICATION LOGIC — Profile Avatars, Apollo UI, WHO Curves & Settings
        ======================================================================== */
 
     const STORAGE_KEY = "mediwind_v1";
+    const CLOUD_STATE_TABLE = "user_app_state";
+
+    let supabaseClient = null;
+    let supabaseUser = null;
+    let cloudSyncReady = false;
+    let cloudSyncMessage = "Supabase has not been configured. Your data continues to be stored in this browser.";
+    let cloudSyncMessageType = "neutral";
+    let pendingCloudState = null;
+    let needsCloudSyncChoice = false;
+    let cloudSyncTimer = null;
+    let cloudSyncQueue = Promise.resolve();
+    let cloudAuthRequest = 0;
+    let lastCloudAuthUserId;
 
     const COMMUNITY_TOPICS = [
       "All Topics",
@@ -2645,6 +2701,406 @@ Rules:
       }
     }
 
+    function getCloudSafeState(state) {
+      const { geminiApiKey, ...cloudState } = state;
+      return cloudState;
+    }
+
+    function hasSavedLocalState() {
+      try {
+        return localStorage.getItem(STORAGE_KEY) !== null;
+      } catch {
+        return false;
+      }
+    }
+
+    function canonicalizeCloudState(value) {
+      if (Array.isArray(value)) return value.map(canonicalizeCloudState);
+      if (value && typeof value === "object") {
+        return Object.keys(value).sort().reduce((result, key) => {
+          result[key] = canonicalizeCloudState(value[key]);
+          return result;
+        }, Object.create(null));
+      }
+      return value;
+    }
+
+    async function fingerprintCloudState(state) {
+      if (!window.crypto || !window.crypto.subtle || typeof TextEncoder !== "function") {
+        throw new Error("Secure sync checkpoints are not supported in this browser.");
+      }
+      const bytes = new TextEncoder().encode(JSON.stringify(canonicalizeCloudState(getCloudSafeState(state))));
+      const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    function getCloudSyncBaseline(userId) {
+      try {
+        return localStorage.getItem(`${STORAGE_KEY}_cloud_baseline_${userId}`);
+      } catch {
+        return null;
+      }
+    }
+
+    function storeCloudSyncFingerprint(userId, fingerprint) {
+      try {
+        localStorage.setItem(`${STORAGE_KEY}_cloud_baseline_${userId}`, fingerprint);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    async function saveCloudSyncBaseline(userId, state) {
+      try {
+        return storeCloudSyncFingerprint(userId, await fingerprintCloudState(state));
+      } catch {
+        return false;
+      }
+    }
+
+    function updateCloudSyncUi() {
+      const status = document.getElementById("cloud-sync-status");
+      const badge = document.getElementById("cloud-sync-badge");
+      const authForm = document.getElementById("cloud-auth-form");
+      const userControls = document.getElementById("cloud-user-controls");
+      const choice = document.getElementById("cloud-sync-choice");
+      const accountEmail = document.getElementById("cloud-account-email");
+      if (!status || !badge || !authForm || !userControls || !choice || !accountEmail) return;
+
+      status.textContent = cloudSyncMessage;
+      badge.className = `badge ${cloudSyncMessageType === "good" ? "b-good" : cloudSyncMessageType === "warn" ? "b-warn" : "b-neutral"}`;
+      badge.textContent = cloudSyncReady ? "Cloud sync active" : supabaseUser ? "Sync not selected" : supabaseClient ? "Not signed in" : "Local-only mode";
+      authForm.style.display = supabaseClient && !supabaseUser ? "grid" : "none";
+      userControls.style.display = supabaseUser ? "flex" : "none";
+      choice.style.display = needsCloudSyncChoice && supabaseUser ? "grid" : "none";
+      accountEmail.textContent = supabaseUser ? `Signed in as ${supabaseUser.email || "Supabase user"}` : "";
+    }
+
+    function setCloudSyncMessage(message, type = "neutral") {
+      cloudSyncMessage = message;
+      cloudSyncMessageType = type;
+      updateCloudSyncUi();
+    }
+
+    async function initializeCloudSync() {
+      const config = window.MEDIWIND_SUPABASE_CONFIG || {};
+      const url = typeof config.url === "string" ? config.url.trim() : "";
+      const anonKey = typeof config.anonKey === "string" ? config.anonKey.trim() : "";
+      if (!url || !anonKey) {
+        setCloudSyncMessage("Supabase is not configured. Your data continues to be stored in this browser.");
+        return;
+      }
+      if (!window.supabase || typeof window.supabase.createClient !== "function") {
+        setCloudSyncMessage("The Supabase client could not be loaded. Local storage is still available.", "warn");
+        return;
+      }
+
+      try {
+        supabaseClient = window.supabase.createClient(url, anonKey);
+      } catch {
+        setCloudSyncMessage("Supabase configuration is invalid. Check supabase-config.js; local storage is still available.", "warn");
+        return;
+      }
+
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        window.setTimeout(() => processCloudAuthSession(session), 0);
+      });
+      let data;
+      let error;
+      try {
+        ({ data, error } = await supabaseClient.auth.getSession());
+      } catch {
+        setCloudSyncMessage("Could not reach Supabase. You can continue using local storage and try signing in again later.", "warn");
+        return;
+      }
+      if (error) {
+        setCloudSyncMessage("Could not check the Supabase session. You can continue using local storage.", "warn");
+        return;
+      }
+      await processCloudAuthSession(data.session);
+    }
+
+    async function processCloudAuthSession(session) {
+      const user = session && session.user ? session.user : null;
+      const userId = user ? user.id : null;
+      if (userId === lastCloudAuthUserId && (cloudSyncReady || needsCloudSyncChoice || !user)) return;
+      lastCloudAuthUserId = userId;
+      const requestId = ++cloudAuthRequest;
+      supabaseUser = user;
+      cloudSyncReady = false;
+      pendingCloudState = null;
+      needsCloudSyncChoice = false;
+      clearTimeout(cloudSyncTimer);
+      document.getElementById("cloud-use-cloud-btn").style.display = "";
+
+      if (!user) {
+        setCloudSyncMessage(supabaseClient
+          ? "Signed out. This device continues to use local storage."
+          : "Supabase has not been configured. Your data continues to be stored in this browser.");
+        return;
+      }
+
+      setCloudSyncMessage("Checking this account's cloud backup…");
+      let data;
+      let error;
+      try {
+        ({ data, error } = await supabaseClient
+          .from(CLOUD_STATE_TABLE)
+          .select("state")
+          .eq("user_id", user.id)
+          .maybeSingle());
+      } catch {
+        setCloudSyncMessage("Could not reach Supabase. Your local data is unchanged; check your connection and try again.", "warn");
+        return;
+      }
+      if (requestId !== cloudAuthRequest) return;
+      if (error) {
+        setCloudSyncMessage("Could not load cloud data. Check that the setup SQL and Row-Level Security policies are installed.", "warn");
+        return;
+      }
+
+      const cloudState = data && data.state && typeof data.state === "object" ? data.state : null;
+      const localExists = hasSavedLocalState();
+      if (cloudState && localExists) {
+        const baseline = getCloudSyncBaseline(user.id);
+        const localState = getCloudSafeState(appState);
+        let localFingerprint;
+        let cloudFingerprint;
+        try {
+          localFingerprint = await fingerprintCloudState(localState);
+          cloudFingerprint = await fingerprintCloudState(cloudState);
+        } catch {
+          pendingCloudState = cloudState;
+          needsCloudSyncChoice = true;
+          document.getElementById("cloud-sync-choice-title").textContent = "Local and cloud data both exist";
+          document.getElementById("cloud-sync-choice-description").textContent =
+            "This browser cannot compare saved copies securely. Choose which copy to keep before syncing.";
+          document.getElementById("cloud-use-local-btn").textContent = "Use this device's data (replace cloud)";
+          document.getElementById("cloud-use-cloud-btn").textContent = "Use cloud data (replace local)";
+          setCloudSyncMessage("Secure sync comparison is unavailable. Choose a copy; neither one has been overwritten.", "warn");
+          return;
+        }
+        if (requestId !== cloudAuthRequest) return;
+        if (baseline && localFingerprint === cloudFingerprint) {
+          const checkpointSaved = await saveCloudSyncBaseline(user.id, cloudState);
+          if (requestId !== cloudAuthRequest) return;
+          cloudSyncReady = true;
+          setCloudSyncMessage(
+            checkpointSaved
+              ? "This device and your cloud backup are up to date."
+              : "Cloud data is up to date, but this browser could not save its sync checkpoint; you may be asked to choose a copy next time.",
+            checkpointSaved ? "good" : "warn"
+          );
+          return;
+        }
+        if (baseline && localFingerprint === baseline) {
+          appState = normalizeState({ ...cloudState, geminiApiKey: appState.geminiApiKey || "" });
+          saveStorageOnly();
+          const checkpointSaved = storeCloudSyncFingerprint(user.id, cloudFingerprint);
+          cloudSyncReady = true;
+          setCloudSyncMessage(
+            checkpointSaved
+              ? "Cloud changes loaded onto this device. New changes will sync automatically."
+              : "Cloud changes loaded, but this browser could not save its sync checkpoint; you may be asked to choose a copy next time.",
+            checkpointSaved ? "good" : "warn"
+          );
+          applyVisualPreferences();
+          renderAll();
+          return;
+        }
+        if (baseline && cloudFingerprint === baseline) {
+          setCloudSyncMessage("Uploading this device's changes…");
+          const uploaded = await writeCloudState(appState);
+          if (requestId !== cloudAuthRequest || !uploaded) return;
+          cloudSyncReady = true;
+          setCloudSyncMessage("This device's changes were synced to your Supabase account.", "good");
+          return;
+        }
+        pendingCloudState = cloudState;
+        needsCloudSyncChoice = true;
+        document.getElementById("cloud-sync-choice-title").textContent = "Local and cloud data both exist";
+        document.getElementById("cloud-sync-choice-description").textContent =
+          "Choose which copy to keep. The chosen copy replaces the other; no data is merged or overwritten until you choose.";
+        document.getElementById("cloud-use-local-btn").textContent = "Use this device's data (replace cloud)";
+        document.getElementById("cloud-use-cloud-btn").textContent = "Use cloud data (replace local)";
+        setCloudSyncMessage("Both this device and your account have changes. Choose a copy before syncing.", "warn");
+        return;
+      }
+
+      if (cloudState) {
+        const checkpointSaved = await saveCloudSyncBaseline(user.id, cloudState);
+        if (requestId !== cloudAuthRequest) return;
+        appState = normalizeState({ ...cloudState, geminiApiKey: appState.geminiApiKey || "" });
+        saveStorageOnly();
+        cloudSyncReady = true;
+        setCloudSyncMessage(
+          checkpointSaved
+            ? "Cloud data loaded onto this device. New changes will sync automatically."
+            : "Cloud data loaded, but this browser could not save its sync checkpoint; you may be asked to choose a copy next time.",
+          checkpointSaved ? "good" : "warn"
+        );
+        applyVisualPreferences();
+        renderAll();
+        return;
+      }
+
+      needsCloudSyncChoice = true;
+      document.getElementById("cloud-sync-choice-title").textContent = localExists ? "No cloud backup exists yet" : "Start your cloud backup";
+      document.getElementById("cloud-sync-choice-description").textContent = localExists
+        ? "Upload this device's saved data to your account, or keep using this device without cloud sync."
+        : "Upload this device's current data to your account, or keep using this device without cloud sync.";
+      document.getElementById("cloud-use-local-btn").textContent = "Upload this device's data";
+      document.getElementById("cloud-use-cloud-btn").style.display = "none";
+      setCloudSyncMessage("No cloud backup exists yet. Choose whether to upload this device's data.", "warn");
+    }
+
+    async function handleCloudAuth(action) {
+      if (!supabaseClient) return;
+      const email = document.getElementById("cloud-auth-email").value.trim();
+      const password = document.getElementById("cloud-auth-password").value;
+      if (!email || password.length < 6) {
+        setCloudSyncMessage("Enter a valid email address and a password of at least 6 characters.", "warn");
+        return;
+      }
+      setCloudSyncMessage(action === "signUp" ? "Creating your account…" : "Signing in…");
+      let result;
+      try {
+        result = action === "signUp"
+          ? await supabaseClient.auth.signUp({ email, password })
+          : await supabaseClient.auth.signInWithPassword({ email, password });
+      } catch {
+        setCloudSyncMessage("Could not reach Supabase. Your local data is unchanged; check your connection and try again.", "warn");
+        return;
+      }
+      if (result.error) {
+        setCloudSyncMessage(result.error.message || "Authentication failed. Please try again.", "warn");
+        return;
+      }
+      if (action === "signUp" && !result.data.session) {
+        setCloudSyncMessage("Account created. Check your email to confirm it, then sign in.", "good");
+      } else {
+        setCloudSyncMessage("Authentication succeeded. Checking your cloud backup…", "good");
+        await processCloudAuthSession(result.data.session);
+      }
+    }
+
+    async function handleCloudSignOut() {
+      if (!supabaseClient) return;
+      let error;
+      try {
+        ({ error } = await supabaseClient.auth.signOut());
+      } catch {
+        setCloudSyncMessage("Could not reach Supabase to sign out. Please check your connection and try again.", "warn");
+        return;
+      }
+      if (error) {
+        setCloudSyncMessage("Could not sign out. Please try again.", "warn");
+        return;
+      }
+      supabaseUser = null;
+      cloudSyncReady = false;
+      needsCloudSyncChoice = false;
+      pendingCloudState = null;
+      clearTimeout(cloudSyncTimer);
+      lastCloudAuthUserId = null;
+      setCloudSyncMessage("Signed out. This device continues to use local storage.");
+    }
+
+    async function writeCloudState(state) {
+      if (!supabaseClient || !supabaseUser) return false;
+      const userId = supabaseUser.id;
+      let error;
+      try {
+        ({ error } = await supabaseClient
+          .from(CLOUD_STATE_TABLE)
+          .upsert({
+            user_id: userId,
+            state: getCloudSafeState(state),
+            updated_at: new Date().toISOString()
+          }, { onConflict: "user_id" }));
+      } catch {
+        setCloudSyncMessage("Cloud save failed. Your local copy is safe; check your connection and Supabase setup.", "warn");
+        return false;
+      }
+      if (error) {
+        setCloudSyncMessage("Cloud save failed. Your local copy is safe; check your connection and Supabase setup.", "warn");
+        return false;
+      }
+      const checkpointSaved = await saveCloudSyncBaseline(userId, state);
+      if (supabaseUser && supabaseUser.id === userId) {
+        setCloudSyncMessage(
+          checkpointSaved
+            ? "Changes saved on this device and synced to your Supabase account."
+            : "Cloud sync succeeded, but this browser could not save its sync checkpoint; you may be asked to choose a copy next time.",
+          checkpointSaved ? "good" : "warn"
+        );
+      }
+      return true;
+    }
+
+    async function useLocalDataForCloud() {
+      if (!supabaseUser || !needsCloudSyncChoice) return;
+      const userId = supabaseUser.id;
+      setCloudSyncMessage("Uploading this device's data…");
+      const uploaded = await writeCloudState(appState);
+      if (!uploaded || !supabaseUser || supabaseUser.id !== userId) return;
+      cloudSyncReady = true;
+      needsCloudSyncChoice = false;
+      pendingCloudState = null;
+      updateCloudSyncUi();
+    }
+
+    async function useCloudDataOnDevice() {
+      if (!supabaseUser || !needsCloudSyncChoice || !pendingCloudState) return;
+      const userId = supabaseUser.id;
+      const chosenCloudState = pendingCloudState;
+      const fingerprint = await fingerprintCloudState(chosenCloudState).catch(() => null);
+      if (!supabaseUser || supabaseUser.id !== userId || !needsCloudSyncChoice || pendingCloudState !== chosenCloudState) return;
+      appState = normalizeState({ ...chosenCloudState, geminiApiKey: appState.geminiApiKey || "" });
+      saveStorageOnly();
+      const checkpointSaved = fingerprint
+        ? storeCloudSyncFingerprint(userId, fingerprint)
+        : false;
+      pendingCloudState = null;
+      needsCloudSyncChoice = false;
+      cloudSyncReady = true;
+      setCloudSyncMessage(
+        checkpointSaved
+          ? "Cloud data loaded onto this device. New changes will sync automatically."
+          : "Cloud data loaded, but this browser could not save its sync checkpoint; you may be asked to choose a copy next time.",
+        checkpointSaved ? "good" : "warn"
+      );
+      applyVisualPreferences();
+      renderAll();
+    }
+
+    function keepCloudSyncPaused() {
+      needsCloudSyncChoice = false;
+      pendingCloudState = null;
+      cloudSyncReady = false;
+      setCloudSyncMessage("Cloud sync is paused. Your data remains on this device; use “Check sync status” when you're ready.", "neutral");
+    }
+
+    async function checkCloudSync() {
+      if (!supabaseClient || !supabaseUser) return;
+      lastCloudAuthUserId = null;
+      await processCloudAuthSession({ user: supabaseUser });
+    }
+
+    function queueCloudStateSave() {
+      if (!cloudSyncReady || !supabaseUser) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = window.setTimeout(() => {
+        const snapshot = getCloudSafeState(appState);
+        const userId = supabaseUser && supabaseUser.id;
+        cloudSyncQueue = cloudSyncQueue.then(async () => {
+          if (!cloudSyncReady || !supabaseUser || supabaseUser.id !== userId) return;
+          await writeCloudState(snapshot);
+        });
+      }, 700);
+    }
+
     function applyVisualPreferences() {
       document.body.classList.toggle("dark", !!appState.dark);
       document.documentElement.classList.toggle("comfort-text", !!(appState.settings && appState.settings.comfortText));
@@ -2656,6 +3112,7 @@ Rules:
 
     function persistAndRender() {
       saveStorageOnly();
+      queueCloudStateSave();
       applyVisualPreferences();
       renderAll();
     }
@@ -3936,6 +4393,7 @@ Rules:
             ${(appState.growth || []).length} growth readings · ${(appState.logs || []).length} care logs · ${(appState.communityPosts || []).length} circle posts
           </div>
         `;
+        updateCloudSyncUi();
       } catch (err) {
         console.error("Mediwind render error:", err);
       }
@@ -4068,6 +4526,7 @@ Rules:
       }
       renderAll();
       switchView(appState.activeView || "home");
+      initializeCloudSync();
     }
 
     if (document.readyState === "loading") {
