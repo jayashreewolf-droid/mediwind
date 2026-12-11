@@ -1,0 +1,4080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mediwind — Paediatric Care &amp; Family Health Portal</title>
+
+  <!-- Custom Mediwind Clinical Teal & Saffron Emblem Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23005e7c'/%3E%3Cpath d='M8.5 20.5c3.5-4.5 9.5-5.2 14.5-2.5 2.4 1.3 4.3 1.1 5.5-.5' fill='none' stroke='%23ffffff' stroke-width='2.3' stroke-linecap='round'/%3E%3Cpath d='M10.5 25c4-2.8 8.5-2.8 12.5-.6 1.8 1 3.4.8 4.5-.4' fill='none' stroke='%23f59e0b' stroke-width='2.1' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='11.5' r='3.1' fill='%2338bdf8'/%3E%3C/svg%3E" />
+
+  <!-- Clean Authoritative Healthcare Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js CDN with graceful offline canvas fallback -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+
+  <style>
+    /* ========================================================================
+       MEDIWIND CLINICAL PORTAL DESIGN SYSTEM (Apollo-Inspired Healthcare UI)
+       ======================================================================== */
+    :root {
+      --bg: #f3f7fa;
+      --bg-accent: radial-gradient(circle at 0% 0%, rgba(0, 124, 157, 0.06) 0%, transparent 45%),
+                   radial-gradient(circle at 100% 10%, rgba(245, 158, 11, 0.05) 0%, transparent 38%);
+      --surface: #ffffff;
+      --surface-elevated: rgba(255, 255, 255, 0.94);
+      --surface-2: #f7fafc;
+      --surface-3: #eaf2f7;
+      --text: #0f2537;
+      --muted: #52687a;
+      --border: #dce7ef;
+      --border-strong: #c3d5e3;
+
+      --topbar-bg: #01465c;
+      --topbar-ink: #e8f4f8;
+
+      --primary: #006d88;
+      --primary-hover: #00546a;
+      --primary-soft: rgba(0, 109, 136, 0.08);
+      --primary-ink: #ffffff;
+
+      --accent: #e5890a;
+      --accent-hover: #cc7706;
+      --accent-bg: #fff5e5;
+      --accent-ink: #ffffff;
+
+      --good: #0f7a53;
+      --good-bg: #e3f6ee;
+      --warn: #a65d07;
+      --warn-bg: #fff4df;
+      --alert: #c02828;
+      --alert-bg: #fdeaea;
+
+      --shadow-xs: 0 1px 2px rgba(15, 37, 55, 0.04);
+      --shadow-sm: 0 3px 12px rgba(15, 37, 55, 0.05), 0 1px 3px rgba(15, 37, 55, 0.03);
+      --shadow-md: 0 12px 30px rgba(15, 37, 55, 0.08), 0 2px 6px rgba(15, 37, 55, 0.04);
+      --shadow-lg: 0 22px 48px rgba(15, 37, 55, 0.14);
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --focus-ring: 0 0 0 3px rgba(0, 109, 136, 0.25);
+      --base-font-size: 15.5px;
+    }
+
+    body.dark {
+      --bg: #0a141b;
+      --bg-accent: radial-gradient(circle at 0% 0%, rgba(34, 167, 198, 0.09) 0%, transparent 45%),
+                   radial-gradient(circle at 100% 10%, rgba(245, 158, 11, 0.05) 0%, transparent 38%);
+      --surface: #11202a;
+      --surface-elevated: rgba(17, 32, 42, 0.94);
+      --surface-2: #162834;
+      --surface-3: #1f3646;
+      --text: #eef5f9;
+      --muted: #98b0c2;
+      --border: #233b4c;
+      --border-strong: #315066;
+
+      --topbar-bg: #071017;
+      --topbar-ink: #cfe6f2;
+
+      --primary: #2bb1cf;
+      --primary-hover: #42c2df;
+      --primary-soft: rgba(43, 177, 207, 0.13);
+      --primary-ink: #061820;
+
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-bg: #36250c;
+      --accent-ink: #1a1103;
+
+      --good: #4ade9a;
+      --good-bg: #103224;
+      --warn: #fbbf49;
+      --warn-bg: #36250d;
+      --alert: #f88585;
+      --alert-bg: #3c1718;
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.32);
+      --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.56);
+      --focus-ring: 0 0 0 3px rgba(43, 177, 207, 0.28);
+    }
+
+    html {
+      font-size: var(--base-font-size);
+      scroll-behavior: smooth;
+    }
+
+    html.comfort-text {
+      --base-font-size: 17px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-accent);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.58;
+      padding-bottom: 84px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    h1, h2, h3 {
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.24;
+      color: var(--text);
+    }
+
+    h1 { font-size: clamp(1.75rem, 3.1vw, 2.35rem); font-weight: 800; }
+    h2 { font-size: clamp(1.22rem, 2vw, 1.52rem); }
+    h3 { font-size: 1.05rem; }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    .icon-svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ========================================================================
+       APOLLO-STYLE TOP UTILITY BAR + CLINICAL HEADER + NAV
+       ======================================================================== */
+    .top-utility-strip {
+      background: var(--topbar-bg);
+      color: var(--topbar-ink);
+      font-size: 0.77rem;
+      font-weight: 500;
+      padding: 6px 20px;
+    }
+
+    .top-utility-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .utility-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .utility-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.74rem;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface-elevated);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 11px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-btn {
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .brand-btn:hover { background: transparent; opacity: 0.92; }
+
+    .brand-subtag {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .brand-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary) 0%, #01465c 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .brand-emblem svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    .baby-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px 4px 5px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .baby-pill:hover {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--good);
+      flex-shrink: 0;
+    }
+    .status-dot.warn { background: var(--warn); }
+    .status-dot.alert { background: var(--alert); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .account-chip {
+      min-height: 38px;
+      padding: 4px 12px 4px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+    }
+    .account-chip:hover {
+      border-color: var(--primary);
+      background: var(--surface-2);
+    }
+
+    .icon-btn {
+      min-height: 38px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.active {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: var(--primary);
+    }
+
+    .icon-only-btn {
+      width: 38px;
+      height: 38px;
+      min-height: 38px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+    }
+    .icon-only-btn:hover {
+      background: var(--surface-2);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .icon-only-btn.active {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: var(--primary);
+    }
+
+    /* Avatars */
+    .avatar-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-circle.md { width: 38px; height: 38px; font-size: 0.84rem; }
+    .avatar-circle.lg { width: 68px; height: 68px; font-size: 1.35rem; border-width: 2px; border-color: var(--primary); }
+    .avatar-circle.xl { width: 84px; height: 84px; font-size: 1.6rem; border-width: 2px; border-color: var(--primary); }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Navigation Bar (Settings intentionally NOT included here) */
+    .nav-bar-wrap {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .nav-bar {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-bar::-webkit-scrollbar { display: none; }
+
+    .nav-btn {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 0;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .nav-btn.active {
+      background: transparent;
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 700;
+    }
+
+    .disclaimer-strip {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-top: 1px solid var(--border);
+      padding: 6px 16px;
+      font-size: 0.78rem;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* ========================================================================
+       MAIN CONTAINER & SECTION LAYOUTS
+       ======================================================================== */
+    main {
+      max-width: 1220px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    .view-section {
+      display: none;
+      gap: 20px;
+      animation: fadeView 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .view-section.active {
+      display: grid;
+    }
+
+    @keyframes fadeView {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .section-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 16px;
+    }
+
+    .card-subtle {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    /* ========================================================================
+       APOLLO-STYLE HERO BANNER & QUICK ACTION TILES
+       ======================================================================== */
+    .apollo-hero {
+      background: linear-gradient(125deg, #01465c 0%, #006d88 55%, #0b849e 100%);
+      color: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 34px 32px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      align-items: center;
+      gap: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .apollo-hero h1 {
+      color: #ffffff;
+    }
+
+    .apollo-hero-sub {
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 56ch;
+      font-size: 0.98rem;
+      line-height: 1.62;
+    }
+
+    .apollo-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .hero-visual {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      aspect-ratio: 16 / 11;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      box-shadow: var(--shadow-lg);
+      background: #0b3342;
+    }
+
+    .hero-visual img.hero-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-glass-overlay {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #0f2537;
+      border: 1px solid rgba(220, 231, 239, 0.95);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    body.dark .hero-glass-overlay {
+      background: rgba(17, 32, 42, 0.92);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    /* Quick Service Tiles (Apollo 24|7 signature quick-action row) */
+    .quick-services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .service-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .service-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .service-tile-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .service-tile-icon.warm {
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+
+    .india-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-xs);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .india-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .india-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.74rem;
+      flex-shrink: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .tier-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+    .tier-card.t-good { border-top-color: var(--good); }
+    .tier-card.t-warn { border-top-color: var(--warn); }
+    .tier-card.t-alert { border-top-color: var(--alert); }
+
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pillar-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .pillar-media-wrap {
+      position: relative;
+      overflow: hidden;
+      height: 152px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pillar-media {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .pillar-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      gap: 12px;
+    }
+
+    .pillar-card p {
+      color: var(--muted);
+      font-size: 0.89rem;
+    }
+
+    .pillar-link {
+      background: none;
+      border: none;
+      padding: 0;
+      min-height: 30px;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: fit-content;
+    }
+
+    .pillar-link:hover {
+      background: transparent;
+      text-decoration: underline;
+    }
+
+    .module-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      align-items: center;
+      gap: 18px;
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .module-banner-text {
+      padding: 24px 28px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .module-banner-img {
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .nutrition-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .nutrition-split img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ========================================================================
+       PROFILE PHOTO UPLOADER WIDGET
+       ======================================================================== */
+    .photo-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .preset-avatar-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .preset-chip {
+      width: 32px;
+      height: 32px;
+      min-height: 32px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .preset-chip:hover {
+      border-color: var(--primary);
+      transform: scale(1.06);
+    }
+
+    /* ========================================================================
+       FORM CONTROLS, BUTTONS, TOGGLES & BADGES
+       ======================================================================== */
+    label.field {
+      display: grid;
+      gap: 6px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      min-height: 42px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      width: 100%;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: var(--focus-ring);
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+    button:active { transform: scale(0.985); }
+
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: var(--primary);
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    button.accent-cta {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    button.accent-cta:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.hero-outline-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+    }
+    button.hero-outline-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    button.danger-soft {
+      background: var(--alert-bg);
+      color: var(--alert);
+      border-color: rgba(192, 40, 40, 0.22);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .b-good { background: var(--good-bg); color: var(--good); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-alert { background: var(--alert-bg); color: var(--alert); }
+    .b-neutral { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 17px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .stat-lbl {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 1.44rem;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .rf-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.89rem;
+      cursor: pointer;
+    }
+    .rf-option:hover { border-color: var(--border-strong); }
+    .rf-option.checked {
+      background: var(--alert-bg);
+      border-color: var(--alert);
+      color: var(--alert);
+      font-weight: 600;
+    }
+
+    .rf-option input {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      accent-color: var(--alert);
+    }
+
+    /* Switch Toggle */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .switch-info { display: grid; gap: 3px; }
+    .switch-title { font-weight: 600; font-size: 0.91rem; }
+    .switch-desc { font-size: 0.81rem; color: var(--muted); }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      transition: 0.2s ease;
+    }
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: var(--shadow-xs);
+      transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(20px);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:hover { background: var(--primary-soft); }
+    tr:last-child td { border-bottom: none; }
+
+    /* Live Timer Pulse */
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--good);
+      display: inline-block;
+      animation: pulseGlow 1.5s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 0 0 rgba(15, 122, 83, 0.5); }
+      70% { box-shadow: 0 0 0 9px rgba(15, 122, 83, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(15, 122, 83, 0); }
+    }
+
+    /* Chat & Community */
+    .chat-log {
+      max-height: 420px;
+      overflow-y: auto;
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .msg {
+      padding: 13px 16px;
+      border-radius: 14px;
+      max-width: 86%;
+      white-space: pre-line;
+      font-size: 0.91rem;
+      line-height: 1.58;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .msg.user {
+      background: var(--primary);
+      color: var(--primary-ink);
+      justify-self: end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.bot {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      justify-self: start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .post-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-xs);
+      display: grid;
+      gap: 12px;
+    }
+
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .post-body {
+      font-size: 0.93rem;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .replies-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .reply-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      font-size: 0.88rem;
+      display: grid;
+      gap: 5px;
+    }
+
+    /* Settings Layout */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .segmented-control {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      gap: 4px;
+      width: fit-content;
+    }
+
+    .seg-btn {
+      min-height: 34px;
+      padding: 5px 13px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.83rem;
+      border-radius: 7px;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* Toast & Custom Modal */
+    .toast-banner {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 60;
+      background: var(--topbar-bg);
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(10, 20, 27, 0.58);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      gap: 14px;
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 1220px;
+      margin: 36px auto 0;
+      padding: 18px 20px 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      .apollo-hero { padding: 22px 18px; }
+      .card { padding: 18px; }
+      .header-inner { padding: 10px 14px; }
+      .nav-bar { padding: 0 14px; }
+      main { padding: 0 14px; margin-top: 16px; }
+    }
+
+    @media print {
+      .top-utility-strip, .site-header, .disclaimer-strip, .no-print, .toast-banner, .site-footer, .modal-backdrop {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+        color: #000000;
+        padding: 0;
+      }
+      main {
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+      }
+      .view-section {
+        display: none !important;
+      }
+      #view-doctor.view-section {
+        display: grid !important;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #cccccc;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       APOLLO-STYLE TOP CLINICAL UTILITY STRIP
+       ====================================================================== -->
+  <div class="top-utility-strip no-print">
+    <div class="top-utility-inner">
+      <div class="utility-links">
+        <span class="utility-pill">IAP / UIP &amp; WHO Standards</span>
+        <span>ABHA Health ID Ready · Local-First Family Care Portal</span>
+      </div>
+      <div class="utility-links">
+        <span id="utility-triage-status">Status: Looks Typical</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       STICKY HEADER, ACCOUNT AVATAR + SETTINGS GEAR (OUTSIDE NAV BAR)
+       ====================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <button type="button" class="brand-btn" onclick="switchView('home')" aria-label="Mediwind Home">
+          <span class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="18" cy="11.2" r="3.2" fill="#38bdf8" />
+              <path d="M7.5 21.2C11.4 16.4 17.6 15.6 23.0 18.4C25.5 19.7 27.6 19.5 29.0 17.8" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M10.0 26.0C14.2 23.1 19.0 23.1 23.2 25.4C25.1 26.4 26.8 26.2 28.0 25.0" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span>
+            <span>Mediwind</span>
+            <span class="brand-subtag">Paediatric Care Portal</span>
+          </span>
+        </button>
+
+        <button type="button" class="baby-pill" onclick="switchView('profile')" title="Manage Baby Profile &amp; Photo">
+          <span class="avatar-circle" id="header-baby-avatar">AA</span>
+          <span class="status-dot" id="header-status-dot"></span>
+          <span id="header-baby-pill">Aarav · 7m</span>
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="account-chip" onclick="switchView('profile')" title="Parent Profile &amp; Photo">
+          <span class="avatar-circle" id="header-parent-avatar">M</span>
+          <span id="header-parent-name">Meera</span>
+        </button>
+
+        <button type="button" class="icon-only-btn" id="header-theme-btn" onclick="toggleTheme()" aria-label="Toggle light or dark theme" title="Toggle Light / Dark Theme">
+          <svg class="icon-svg" id="theme-icon-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <button type="button" class="icon-only-btn" id="header-settings-btn" onclick="switchView('settings')" aria-label="Open Settings" title="Settings &amp; Backup">
+          <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Navigation Bar (Settings intentionally omitted from nav bar) -->
+    <div class="nav-bar-wrap">
+      <nav class="nav-bar" aria-label="Main Views">
+        <button type="button" class="nav-btn active" data-view="home" onclick="switchView('home')">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="profile" onclick="switchView('profile')">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Profile &amp; Safety</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="vaccines" onclick="switchView('vaccines')">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg>
+          <span>Vaccines</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="growth" onclick="switchView('growth')">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 4 3 5-7"/></svg>
+          <span>WHO Growth &amp; Food</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="log" onclick="switchView('log')">
+          <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          <span>Daily Log</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="doctor" onclick="switchView('doctor')">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="12" y1="12" x2="12" y2="18"/></svg>
+          <span>Doctor Summary</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="assistant" onclick="switchView('assistant')">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Helping Hand</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="circle" onclick="switchView('circle')">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Mothers' Circle</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="disclaimer-strip" id="clinical-disclaimer-strip">
+      <svg class="icon-svg" style="width:15px;height:15px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span><strong>Guidance only, not medical advice.</strong> Always confirm growth curves, feeding adjustments, and immunizations with a qualified paediatrician.</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         1. HOME VIEW — Apollo-Style Portal Hero, Service Tiles & Snapshot
+         ===================================================================== -->
+    <section id="view-home" class="view-section active">
+      <div class="apollo-hero">
+        <div style="display:grid;gap:16px;">
+          <span class="apollo-hero-badge">Trusted Family Paediatric Care · India</span>
+          <h1>Clinical-grade guidance for your baby’s healthy milestones</h1>
+          <p class="apollo-hero-sub">
+            Follow IAP/UIP immunization dates, plot WHO weight and length/height curves, log daily feeds and sleep, connect with mothers, and print a structured summary for your paediatrician.
+          </p>
+          <div class="chips">
+            <button type="button" class="accent-cta" onclick="switchView('doctor')">
+              <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Prepare Doctor Summary</span>
+            </button>
+            <button type="button" class="hero-outline-btn" onclick="switchView('log')">Open Daily Log</button>
+            <button type="button" class="hero-outline-btn" onclick="switchView('growth')">Check WHO Growth</button>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <img
+            class="hero-photo"
+            src="https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&w=900&q=80"
+            alt="Mother gently holding her baby in warm natural light"
+            onerror="this.onerror=null;this.src='https://placehold.co/900x620/01465c/ffffff?text=Mediwind+Paediatric+Care';"
+          />
+          <div class="hero-glass-overlay" id="hero-live-overlay"></div>
+        </div>
+      </div>
+
+      <!-- Apollo-style Quick Action Service Tiles -->
+      <div class="quick-services-grid" aria-label="Quick Care Actions">
+        <button type="button" class="service-tile" onclick="switchView('vaccines')">
+          <span class="service-tile-icon"><svg class="icon-svg" viewBox="0 0 24 24"><path d="m18 2 4 4"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/></svg></span>
+          <div>
+            <div style="font-weight:700;font-size:0.9rem;">Book / Track Vaccines</div>
+            <div style="font-size:0.76rem;color:var(--muted);">IAP &amp; UIP dates + .ics</div>
+          </div>
+        </button>
+        <button type="button" class="service-tile" onclick="switchView('growth')">
+          <span class="service-tile-icon warm"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 4 3 5-7"/></svg></span>
+          <div>
+            <div style="font-weight:700;font-size:0.9rem;">WHO Growth Charts</div>
+            <div style="font-size:0.76rem;color:var(--muted);">Curves &amp; 6m+ Indian foods</div>
+          </div>
+        </button>
+        <button type="button" class="service-tile" onclick="switchView('log')">
+          <span class="service-tile-icon"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>
+          <div>
+            <div style="font-weight:700;font-size:0.9rem;">One-Tap Daily Log</div>
+            <div style="font-size:0.76rem;color:var(--muted);">Feeds, diapers &amp; sleep</div>
+          </div>
+        </button>
+        <button type="button" class="service-tile" onclick="switchView('assistant')">
+          <span class="service-tile-icon warm"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <div>
+            <div style="font-weight:700;font-size:0.9rem;">Helping Hand AI</div>
+            <div style="font-size:0.76rem;color:var(--muted);">Safety-guarded guidance</div>
+          </div>
+        </button>
+        <button type="button" class="service-tile" onclick="switchView('circle')">
+          <span class="service-tile-icon"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+          <div>
+            <div style="font-weight:700;font-size:0.9rem;">Mothers' Circle</div>
+            <div style="font-size:0.76rem;color:var(--muted);">Peer community support</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow">Clinical Snapshot</div>
+            <h2>Live Care Overview</h2>
+          </div>
+          <button type="button" class="pillar-link" onclick="switchView('profile')">Manage Profile &amp; Red Flags →</button>
+        </div>
+        <div class="stat-box" id="home-triage-box"></div>
+        <div class="grid-4" id="home-stats-grid"></div>
+      </div>
+
+      <div class="india-strip" aria-label="Built for Indian Families">
+        <div class="india-item">
+          <div class="india-icon">IAP</div>
+          <div>
+            <strong style="font-size:0.89rem;">IAP &amp; UIP Schedules</strong>
+            <p style="font-size:0.81rem;color:var(--muted);">Auto-calculated Indian vaccine dates with .ics calendar export.</p>
+          </div>
+        </div>
+        <div class="india-item">
+          <div class="india-icon">ABHA</div>
+          <div>
+            <strong style="font-size:0.89rem;">ABHA Health ID Ready</strong>
+            <p style="font-size:0.81rem;color:var(--muted);">Optional ABHA linking included on your clinic visit summary.</p>
+          </div>
+        </div>
+        <div class="india-item">
+          <div class="india-icon">6m+</div>
+          <div>
+            <strong style="font-size:0.89rem;">Indian Home Nutrition</strong>
+            <p style="font-size:0.81rem;color:var(--muted);">Age-gated dal, ragi, khichdi &amp; curd ideas for mild growth dips.</p>
+          </div>
+        </div>
+        <div class="india-item">
+          <div class="india-icon">100%</div>
+          <div>
+            <strong style="font-size:0.89rem;">Local-First Privacy</strong>
+            <p style="font-size:0.81rem;color:var(--muted);">Stored privately in your browser with JSON backup &amp; restore.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="section-eyebrow">Safety Architecture</div>
+          <h2>Four-Tier Clinical Guidance Framework</h2>
+          <p style="color:var(--muted);font-size:0.9rem;margin-top:4px;">
+            Healthy babies naturally vary in appetite, sleep stretches, and growth pace. Mediwind keeps everyday shifts calm while surfacing red flags clearly.
+          </p>
+        </div>
+        <div class="grid-4">
+          <div class="tier-card t-good">
+            <span class="badge b-good">1. Looks Typical</span>
+            <p style="font-size:0.85rem;color:var(--muted);">Growth and daily care patterns sit comfortably within expected ranges.</p>
+          </div>
+          <div class="tier-card t-warn">
+            <span class="badge b-warn">2. Mildly Below Typical</span>
+            <p style="font-size:0.85rem;color:var(--muted);">Gentle, age-gated Indian home food ideas only when no red flags are present.</p>
+          </div>
+          <div class="tier-card t-warn">
+            <span class="badge b-warn">3. See a Doctor Soon</span>
+            <p style="font-size:0.85rem;color:var(--muted);">Highlights weight below -2 SD, stalled gain, or notable intake/wet-diaper drops.</p>
+          </div>
+          <div class="tier-card t-alert">
+            <span class="badge b-alert">4. Urgent Care</span>
+            <p style="font-size:0.85rem;color:var(--muted);">Fever under 3m, breathing difficulty, bluish lips, limpness, dehydration, or abnormal stool color.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-header" style="margin-bottom:14px;">
+          <div>
+            <div class="section-eyebrow">Care Workspaces</div>
+            <h2>Explore All Care Modules</h2>
+          </div>
+        </div>
+        <div class="grid-3">
+          <article class="pillar-card">
+            <div class="pillar-media-wrap">
+              <img class="pillar-media"
+                src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=700&q=80"
+                alt="Peaceful sleeping baby"
+                onerror="this.onerror=null;this.src='https://placehold.co/700x360/eaf2f7/006d88?text=Profile+%26+Safety';" />
+            </div>
+            <div class="pillar-body">
+              <div>
+                <h3>Profile, Photos &amp; Safety</h3>
+                <p style="margin-top:6px;">Upload family &amp; baby profile photos, track corrected age, ABHA ID, and urgent red flags.</p>
+              </div>
+              <button type="button" class="pillar-link" onclick="switchView('profile')">Open Profile &amp; Safety →</button>
+            </div>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-media-wrap">
+              <img class="pillar-media"
+                src="https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=700&q=80"
+                alt="Paediatric care and immunization tracking"
+                onerror="this.onerror=null;this.src='https://placehold.co/700x360/e3f6ee/0f7a53?text=IAP+%2F+UIP+Vaccines';" />
+            </div>
+            <div class="pillar-body">
+              <div>
+                <h3>IAP / UIP Vaccine Schedule</h3>
+                <p style="margin-top:6px;">Auto-calculated Indian vaccine due dates, custom clinic shots, and .ics calendar export.</p>
+              </div>
+              <button type="button" class="pillar-link" onclick="switchView('vaccines')">Open Vaccines →</button>
+            </div>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-media-wrap">
+              <img class="pillar-media"
+                src="https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=700&q=80"
+                alt="Wholesome home-prepared baby food bowls"
+                onerror="this.onerror=null;this.src='https://placehold.co/700x360/fff4df/a65d07?text=WHO+Growth+%26+Food';" />
+            </div>
+            <div class="pillar-body">
+              <div>
+                <h3>WHO Growth &amp; Nutrition</h3>
+                <p style="margin-top:6px;">WHO weight and length/height curves with 30-day gain velocity and age-gated Indian food tips.</p>
+              </div>
+              <button type="button" class="pillar-link" onclick="switchView('growth')">Open Growth &amp; Food →</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         2. PROFILE & SAFETY VIEW (WITH BABY & PARENT PROFILE PHOTO UPLOAD)
+         ===================================================================== -->
+    <section id="view-profile" class="view-section">
+      <div class="module-banner">
+        <div class="module-banner-text">
+          <span class="badge b-good">Family Care Profile &amp; Clinical Triage</span>
+          <h2>Personalize Your Family &amp; Baby Record</h2>
+          <p style="color:var(--muted);font-size:0.91rem;">
+            Add profile photos for you and your baby, configure premature corrected-age tracking, link an optional ABHA Health ID, and monitor clinical red flags.
+          </p>
+        </div>
+        <img class="module-banner-img"
+          src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80"
+          alt="Sleeping baby wrapped in soft blanket"
+          onerror="this.onerror=null;this.src='https://placehold.co/800x400/eaf2f7/006d88?text=Baby+Profile+%26+Safety';" />
+      </div>
+
+      <!-- Profile Pictures Card -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <div class="section-eyebrow">Caregiver Avatar</div>
+              <h3>Parent / Mother Profile Picture</h3>
+            </div>
+            <span class="badge b-neutral">Shown in Header &amp; Circle</span>
+          </div>
+          <div class="photo-card">
+            <span class="avatar-circle xl" id="profile-parent-avatar-preview">M</span>
+            <div style="flex:1;min-width:190px;display:grid;gap:8px;">
+              <label class="field">Parent Display Name
+                <input id="p-parent-name" type="text" placeholder="e.g., Meera" />
+              </label>
+              <div class="chips">
+                <button type="button" class="primary" onclick="document.getElementById('parent-avatar-file').click()">Upload Photo</button>
+                <button type="button" onclick="clearAvatar('parent')">Remove</button>
+                <input id="parent-avatar-file" type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event, 'parent')" />
+              </div>
+              <div class="preset-avatar-strip" aria-label="Preset Parent Avatars">
+                <span style="font-size:0.75rem;color:var(--muted);margin-right:4px;">Or quick badge:</span>
+                <button type="button" class="preset-chip" onclick="setPresetAvatar('parent', '👩🏽')">👩🏽</button>
+                <button type="button" class="preset-chip" onclick="setPresetAvatar('parent', '🤱🏽')">🤱🏽</button>
+                <button type="button" class="preset-chip" onclick="setPresetAvatar('parent', '🌸')">🌸</button>
+                <button type="button" class="preset-chip" onclick="setPresetAvatar('parent', '🌿')">🌿</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <div class="section-eyebrow">Child Avatar</div>
+              <h3>Baby Profile Picture</h3>
+            </div>
+            <span class="badge b-neutral">Shown in Header &amp; Summary</span>
+          </div>
+          <div class="photo-card">
+            <span class="avatar-circle xl" id="profile-baby-avatar-preview">AA</span>
+            <div style="flex:1;min-width:190px;display:grid;gap:8px;">
+              <div style="font-size:0.84rem;color:var(--muted);">
+                Stored locally in your browser and included on the printable Doctor Summary.
+              </div>
+              <div class="chips">
+                <button type="button" class="primary" onclick="document.getElementById('baby-avatar-file').click()">Upload Baby Photo</button>
+                <button type="button" onclick="clearAvatar('baby')">Remove</button>
+                <input id="baby-avatar-file" type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event, 'baby')" />
+              </div>
+              <div class="preset-avatar-strip" aria-label="Preset Baby Avatars">
+                <span style="font-size:0.75rem;color:var(--muted);margin-right:4px;">Or quick badge:</span>
+                <button type="button" class="preset-chip" onclick="setPresetAvatar('baby', '👶🏽')">👶🏽</button>
+                <button type="button" class="preset-chip" onclick="setPresetAvatar('baby', '🧸')">🧸</button>
+                <button type="button" class="preset-chip" onclick="setPresetAvatar('baby', '⭐')">⭐</button>
+                <button type="button" class="preset-chip" onclick="setPresetAvatar('baby', '🐥')">🐥</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow">Child Clinical Record</div>
+            <h2>Baby Profile &amp; Premature Corrected Age</h2>
+          </div>
+          <span class="badge b-neutral" id="abha-status-badge">ABHA: Not linked</span>
+        </div>
+
+        <div class="grid-3">
+          <label class="field">Baby’s Name
+            <input id="p-name" type="text" placeholder="Baby's name" />
+          </label>
+          <label class="field">Sex
+            <select id="p-sex">
+              <option value="boy">Boy</option>
+              <option value="girl">Girl</option>
+            </select>
+          </label>
+          <label class="field">Date of Birth
+            <input id="p-dob" type="date" />
+          </label>
+          <label class="field">ABHA Health ID / Address (Optional)
+            <input id="p-abha" type="text" placeholder="XX-XXXX-XXXX-XXXX or name@abdm" />
+          </label>
+          <label class="field">Premature Weeks Early (0 if full-term)
+            <input id="p-premie" type="number" min="0" max="16" step="1" />
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;padding-top:24px;font-size:0.89rem;font-weight:600;cursor:pointer;">
+            <input id="p-postvax" type="checkbox" style="width:18px;height:18px;accent-color:var(--primary);" />
+            <span>Just got vaccinated today</span>
+          </label>
+        </div>
+
+        <div class="grid-3" id="profile-age-grid"></div>
+
+        <div>
+          <button type="button" class="primary" onclick="saveProfileForm()">Save Profile</button>
+        </div>
+      </div>
+
+      <div class="card" id="postvax-comfort-card" style="display:none;">
+        <span class="badge b-neutral">Post-Vaccine Comfort Mode</span>
+        <h3>Gentle Care After Today’s Immunization</h3>
+        <p style="color:var(--muted);font-size:0.91rem;">
+          Mild fussiness, slight sleepiness, or tenderness at the injection site is common. Offer frequent feeds, keep clothing light and comfortable, and only use fever/pain drops if your paediatrician has provided the weight-based dose.
+        </p>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="section-eyebrow">Immediate Triage</div>
+          <h2>Urgent Red-Flag Symptom Checklist</h2>
+          <p style="color:var(--muted);font-size:0.89rem;margin-top:4px;">
+            Check any warning sign present right now. Active red flags immediately elevate triage and suppress routine home nutrition suggestions.
+          </p>
+        </div>
+        <div class="grid-2" id="redflag-checklist"></div>
+        <div class="stat-box" id="profile-triage-box"></div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="section-eyebrow">Positive Milestones</div>
+          <h2>Baby Achievements</h2>
+          <p style="color:var(--muted);font-size:0.89rem;margin-top:4px;">
+            Non-comparative milestones celebrating consistent care routines and clinic preparation.
+          </p>
+        </div>
+        <div class="grid-2" id="achievements-list"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. VACCINES VIEW — Indian IAP/UIP Schedule, Custom Dose & .ICS Export
+         ===================================================================== -->
+    <section id="view-vaccines" class="view-section">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow">Immunization Tracker</div>
+            <h2>Indian Immunization Schedule (IAP / UIP)</h2>
+            <p id="next-vaccine-summary" style="color:var(--muted);font-size:0.91rem;margin-top:4px;"></p>
+          </div>
+          <button type="button" onclick="exportVaccinesICS()">
+            <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Export Calendar (.ics)</span>
+          </button>
+        </div>
+
+        <div class="card-subtle" id="vaccine-progress-wrap"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Done</th>
+                <th>Stage &amp; Vaccines</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Actual Date Given</th>
+              </tr>
+            </thead>
+            <tbody id="vaccines-tbody"></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:4px;">
+          <h3>Add Custom or Private Clinic Vaccine</h3>
+          <div class="grid-3" style="margin-top:8px;">
+            <input id="custom-vax-name" type="text" placeholder="e.g., Typhoid Conjugate / Meningococcal" />
+            <input id="custom-vax-date" type="date" />
+            <button type="button" class="primary" onclick="addCustomVaccine()">Add Custom Vaccine</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. WHO GROWTH & FOOD VIEW
+         ===================================================================== -->
+    <section id="view-growth" class="view-section">
+      <div class="card">
+        <div>
+          <div class="section-eyebrow">Anthropometry</div>
+          <h2>Log Weight &amp; Length / Height</h2>
+        </div>
+        <div class="grid-3">
+          <label class="field">Measurement Date
+            <input id="g-date" type="date" />
+          </label>
+          <label class="field">Weight (kg)
+            <input id="g-weight" type="number" step="0.05" min="1" max="30" placeholder="e.g., 7.45" />
+          </label>
+          <label class="field">Length / Height (cm, optional)
+            <input id="g-height" type="number" step="0.1" min="35" max="120" placeholder="e.g., 68.5" />
+          </label>
+        </div>
+        <div>
+          <button type="button" class="primary" onclick="addGrowthEntry()">Save Growth Reading</button>
+        </div>
+      </div>
+
+      <div class="card" id="growth-guidance-panel"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Weight-for-Age (WHO Reference)</h3>
+          <div id="weight-chart-fallback" class="stat-box" style="display:none;font-size:0.86rem;color:var(--muted);"></div>
+          <canvas id="whoWeightCanvas" height="235"></canvas>
+        </div>
+        <div class="card">
+          <h3>Length / Height-for-Age (WHO Reference)</h3>
+          <div id="height-chart-fallback" class="stat-box" style="display:none;font-size:0.86rem;color:var(--muted);"></div>
+          <canvas id="whoHeightCanvas" height="235"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Growth History</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Weight (kg)</th><th>Length / Height (cm)</th><th>Action</th></tr>
+            </thead>
+            <tbody id="growth-history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. DAILY LOG VIEW
+         ===================================================================== -->
+    <section id="view-log" class="view-section">
+      <div id="active-timer-card" class="card" style="display:none;background:var(--good-bg);border-color:var(--good);"></div>
+
+      <div class="card">
+        <div>
+          <div class="section-eyebrow">Quick Capture</div>
+          <h2>One-Tap Daily Care Log</h2>
+        </div>
+        <div class="grid-3">
+          <div class="stat-box" style="align-content:start;gap:12px;">
+            <h3>Feeds</h3>
+            <div class="chips">
+              <button type="button" class="primary" onclick="startTimer('Breastfeed')">Start Feed Timer</button>
+              <button type="button" onclick="logFeed('Breastfeed', 0)">Log Breastfeed</button>
+              <button type="button" onclick="logFeed('Formula / Milk', 60)">+60 ml</button>
+              <button type="button" onclick="logFeed('Formula / Milk', 90)">+90 ml</button>
+              <button type="button" onclick="logFeed('Formula / Milk', 120)">+120 ml</button>
+              <button type="button" onclick="logFeed('Solids (6m+ Home Food)', 0)">Solids</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:2px;">
+              <input id="custom-bottle-ml" type="number" min="10" max="500" step="5" placeholder="Custom ml" />
+              <button type="button" onclick="logCustomBottleMl()">Add ml</button>
+            </div>
+          </div>
+
+          <div class="stat-box" style="align-content:start;gap:12px;">
+            <h3>Diapers</h3>
+            <div class="chips">
+              <button type="button" onclick="logDiaper('Wet', 'normal')">Wet</button>
+              <button type="button" onclick="logDiaper('Dirty', 'normal')">Dirty (Normal)</button>
+              <button type="button" class="danger-soft" onclick="logDiaper('Dirty', 'red/black/chalky-white')">Dirty (Red / Black / Pale)</button>
+              <button type="button" onclick="logDiaper('Wet + Dirty', 'normal')">Both</button>
+            </div>
+            <p style="font-size:0.79rem;color:var(--muted);">
+              Red, black, or chalky-white stool immediately triggers an urgent red-flag alert.
+            </p>
+          </div>
+
+          <div class="stat-box" style="align-content:start;gap:12px;">
+            <h3>Sleep</h3>
+            <div class="chips">
+              <button type="button" class="primary" onclick="startTimer('Sleep')">Start Sleep Timer</button>
+              <button type="button" onclick="logSleep('Day Nap', 45)">+45m Nap</button>
+              <button type="button" onclick="logSleep('Day Nap', 90)">+1.5h Nap</button>
+              <button type="button" onclick="logSleep('Night Stretch', 360)">+6h Night</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="section-eyebrow">Rolling Insights</div>
+          <h3>7-Day Rolling Averages &amp; Care Log</h3>
+        </div>
+        <div class="grid-4" id="seven-day-grid"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Time</th><th>Category</th><th>Details</th><th>Remove</th></tr>
+            </thead>
+            <tbody id="care-log-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. DOCTOR SUMMARY VIEW
+         ===================================================================== -->
+    <section id="view-doctor" class="view-section">
+      <div class="card">
+        <div class="section-header">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <span class="avatar-circle lg" id="doctor-baby-avatar">AA</span>
+            <div>
+              <h2>Mediwind · One-Page Paediatrician Summary</h2>
+              <p style="color:var(--muted);font-size:0.87rem;">Prepared on <span id="doctor-report-date"></span></p>
+            </div>
+          </div>
+          <div class="chips no-print">
+            <button type="button" onclick="copyDoctorSummary()">Copy Text</button>
+            <button type="button" class="primary" onclick="window.print()">Print / Save PDF</button>
+          </div>
+        </div>
+
+        <div id="doctor-summary-body" style="display:grid;gap:16px;"></div>
+
+        <div class="no-print" style="margin-top:6px;">
+          <h3>Add Question for the Paediatrician</h3>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <input id="doctor-q-input" type="text" placeholder="Write a question for your next check-up..."
+              onkeydown="if(event.key==='Enter') addDoctorQuestion()" />
+            <button type="button" class="primary" onclick="addDoctorQuestion()">Add Question</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         7. HELPING HAND AI VIEW
+         ===================================================================== -->
+    <section id="view-assistant" class="view-section">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow">Safety-Guarded Companion</div>
+            <h2>Helping Hand AI</h2>
+            <p style="color:var(--muted);font-size:0.89rem;margin-top:4px;">
+              Reassuring, age-aware guidance using your baby’s anonymized age, growth tier, and 7-day averages.
+            </p>
+          </div>
+          <button type="button" class="icon-btn" onclick="switchView('settings')">
+            <span id="ai-mode-badge">Offline Safe Fallback</span>
+          </button>
+        </div>
+
+        <div class="chips">
+          <button type="button" onclick="askPreset('Why do baby feed amounts and sleep stretches vary from day to day?')">Why do feeds vary?</button>
+          <button type="button" onclick="askPreset('Suggest gentle Indian home foods for a mild weight dip.')">Mild dip Indian food ideas</button>
+          <button type="button" onclick="askPreset('Which baby stool colors require seeing a doctor?')">Stool color check</button>
+        </div>
+
+        <div class="chat-log" id="chat-history-box"></div>
+
+        <div style="display:flex;gap:8px;">
+          <input id="chat-msg-input" type="text" placeholder="Ask Helping Hand a parenting question..."
+            onkeydown="if(event.key==='Enter') sendHelpingHandMessage()" />
+          <button type="button" class="primary" id="chat-send-btn" onclick="sendHelpingHandMessage()">Ask</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         8. MOTHERS' CIRCLE COMMUNITY VIEW (WITH PROFILE PICS)
+         ===================================================================== -->
+    <section id="view-circle" class="view-section">
+      <div class="module-banner">
+        <div class="module-banner-text">
+          <span class="badge b-good">Peer Support Space</span>
+          <h2>Mothers' Circle</h2>
+          <p style="color:var(--muted);font-size:0.91rem;">
+            A warm, judgment-free space for mothers to share everyday experiences, home-cooked recipes, and heartfelt encouragement.
+          </p>
+        </div>
+        <img class="module-banner-img"
+          src="https://images.unsplash.com/photo-1531983412531-1f49a365ffed?auto=format&fit=crop&w=800&q=80"
+          alt="Mothers connecting and supporting each other"
+          onerror="this.onerror=null;this.src='https://placehold.co/800x400/eaf2f7/006d88?text=Mothers+Circle+Community';" />
+      </div>
+
+      <div class="card">
+        <div class="stat-box" style="background:var(--warn-bg);color:var(--warn);font-size:0.85rem;">
+          <strong>Gentle Community Note:</strong> Experiences shared here reflect personal journeys from fellow mothers and are for emotional and practical support only—not medical advice. Always consult your paediatrician for health decisions.
+        </div>
+
+        <div class="stat-box" style="gap:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="avatar-circle md" id="comm-composer-avatar">M</span>
+              <div>
+                <h3>Start a Discussion</h3>
+                <div style="font-size:0.78rem;color:var(--muted);" id="comm-posting-as-label">Posting with your profile picture</div>
+              </div>
+            </div>
+            <button type="button" style="min-height:34px;font-size:0.8rem;" onclick="switchView('profile')">Change Photo</button>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">Topic
+              <select id="comm-topic">
+                <option value="Feeding & Latch">Feeding &amp; Latch</option>
+                <option value="Sleep & Nights">Sleep &amp; Nights</option>
+                <option value="Solids & Indian Recipes">Solids &amp; Indian Recipes</option>
+                <option value="Postpartum & Self-Care">Postpartum &amp; Self-Care</option>
+                <option value="Vaccines & Clinic Visits">Vaccines &amp; Clinic Visits</option>
+              </select>
+            </label>
+            <label class="field">Your Display Name (optional if posting anonymously)
+              <input id="comm-author" type="text" placeholder="e.g., Meera (Aarav's Mom)" />
+            </label>
+          </div>
+          <label class="field">Discussion Title
+            <input id="comm-title" type="text" placeholder="e.g., Transitioning from purees to soft mashed khichdi" />
+          </label>
+          <label class="field">Share Your Thoughts or Question
+            <textarea id="comm-body" rows="3" placeholder="Write openly—other mothers are here to listen and share what worked for them..."></textarea>
+          </label>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.87rem;font-weight:600;cursor:pointer;">
+              <input id="comm-anon" type="checkbox" style="width:18px;height:18px;accent-color:var(--primary);" />
+              <span>Post anonymously as "A Caring Mom"</span>
+            </label>
+            <button type="button" class="primary" onclick="createCommunityPost()">Share with Circle</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="stat-lbl" style="margin-bottom:8px;">Filter by Topic</div>
+          <div class="chips" id="comm-filter-chips"></div>
+        </div>
+      </div>
+
+      <div id="community-feed-list" style="display:grid;gap:16px;"></div>
+    </section>
+
+    <!-- =====================================================================
+         9. SETTINGS VIEW (Accessible via top-right gear / footer, NOT in nav bar)
+         ===================================================================== -->
+    <section id="view-settings" class="view-section">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow">Portal Configuration</div>
+            <h2>Settings, Profile Media &amp; Data Controls</h2>
+            <p style="color:var(--muted);font-size:0.9rem;margin-top:4px;">
+              Manage profile pictures, display comfort, care benchmarks, Helping Hand AI, and local JSON backups.
+            </p>
+          </div>
+          <span class="badge b-good">Auto-Saved Locally</span>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <!-- Profile Photos Quick Manager -->
+        <div class="card">
+          <div>
+            <div class="section-eyebrow">Identity &amp; Photos</div>
+            <h3>Profile Pictures</h3>
+          </div>
+
+          <div class="photo-card">
+            <span class="avatar-circle lg" id="settings-parent-avatar-preview">M</span>
+            <div style="flex:1;min-width:170px;display:grid;gap:6px;">
+              <strong style="font-size:0.9rem;">Parent / Caregiver Photo</strong>
+              <div class="chips">
+                <button type="button" onclick="document.getElementById('parent-avatar-file').click()">Upload</button>
+                <button type="button" onclick="clearAvatar('parent')">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="photo-card">
+            <span class="avatar-circle lg" id="settings-baby-avatar-preview">AA</span>
+            <div style="flex:1;min-width:170px;display:grid;gap:6px;">
+              <strong style="font-size:0.9rem;">Baby Photo</strong>
+              <div class="chips">
+                <button type="button" onclick="document.getElementById('baby-avatar-file').click()">Upload</button>
+                <button type="button" onclick="clearAvatar('baby')">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appearance & Accessibility -->
+        <div class="card">
+          <div>
+            <div class="section-eyebrow">Appearance</div>
+            <h3>Display &amp; Reading Comfort</h3>
+          </div>
+
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-title">Color Theme</div>
+              <div class="switch-desc">Switch between crisp clinical daylight and low-glare night mode.</div>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Theme selection">
+              <button type="button" class="seg-btn" id="seg-theme-light" onclick="setThemeMode(false)">Light</button>
+              <button type="button" class="seg-btn" id="seg-theme-dark" onclick="setThemeMode(true)">Dark</button>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-title">Comfortable Larger Text</div>
+              <div class="switch-desc">Increases base typography scale for tired late-night feeds.</div>
+            </div>
+            <label class="toggle-switch">
+              <input id="set-comfort-text" type="checkbox" onchange="updateSetting('comfortText', this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-title">Header Safety Reminder Strip</div>
+              <div class="switch-desc">Keep the medical guidance disclaimer pinned beneath navigation.</div>
+            </div>
+            <label class="toggle-switch">
+              <input id="set-show-disclaimer" type="checkbox" onchange="updateSetting('showDisclaimer', this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Care & Community Defaults -->
+        <div class="card">
+          <div>
+            <div class="section-eyebrow">Care Workflow</div>
+            <h3>Tracking &amp; Circle Preferences</h3>
+          </div>
+
+          <label class="field">Vaccine "Due Soon" Alert Window
+            <select id="set-vax-window" onchange="updateSetting('vaccineReminderDays', Number(this.value))">
+              <option value="14">14 days before due date</option>
+              <option value="30">30 days before due date (Default)</option>
+              <option value="45">45 days before due date</option>
+            </select>
+          </label>
+
+          <div class="grid-3">
+            <label class="field">Daily Feed Target
+              <input id="set-goal-feeds" type="number" min="3" max="16" step="1" onchange="updateCareGoal('feedsPerDay', this.value)" />
+            </label>
+            <label class="field">Wet Diaper Target
+              <input id="set-goal-wet" type="number" min="2" max="14" step="1" onchange="updateCareGoal('wetPerDay', this.value)" />
+            </label>
+            <label class="field">Sleep Target (hrs)
+              <input id="set-goal-sleep" type="number" min="6" max="20" step="0.5" onchange="updateCareGoal('sleepHoursPerDay', this.value)" />
+            </label>
+          </div>
+
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-title">Default Anonymous Circle Posts</div>
+              <div class="switch-desc">Pre-check "A Caring Mom" when starting a new Mothers' Circle topic.</div>
+            </div>
+            <label class="toggle-switch">
+              <input id="set-anon-default" type="checkbox" onchange="updateSetting('defaultAnonymousCommunity', this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Helping Hand AI Settings -->
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <div class="section-eyebrow">Assistant Engine</div>
+              <h3>Helping Hand AI Configuration</h3>
+            </div>
+            <span class="badge b-neutral" id="settings-ai-status">Offline Fallback</span>
+          </div>
+
+          <label class="field">Optional Gemini API Key (stored only in this browser)
+            <div style="display:flex;gap:8px;">
+              <input id="gemini-api-key-input" type="password" placeholder="AIza... (leave blank for safe offline replies)"
+                onchange="saveGeminiKey(this.value)" />
+              <button type="button" onclick="toggleApiKeyVisibility()" id="toggle-key-vis-btn">Show</button>
+            </div>
+          </label>
+
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-title">Include 7-Day Anonymized Averages</div>
+              <div class="switch-desc">Shares feed/wet-diaper averages (never name, photos, or ABHA ID) with AI prompts.</div>
+            </div>
+            <label class="toggle-switch">
+              <input id="set-share-ai-logs" type="checkbox" onchange="updateSetting('shareLogsWithAi', this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="chips">
+            <button type="button" onclick="saveGeminiKey(''); showToast('Gemini API key cleared')">Clear Saved Key</button>
+            <button type="button" class="primary" onclick="switchView('assistant')">Test in Helping Hand →</button>
+          </div>
+        </div>
+
+        <!-- Data Privacy, Backup & Danger Zone -->
+        <div class="card" style="grid-column: 1 / -1;">
+          <div>
+            <div class="section-eyebrow">Local-First Privacy</div>
+            <h3>Backup, Restore &amp; Storage</h3>
+          </div>
+
+          <div class="card-subtle" id="settings-storage-summary"></div>
+
+          <div class="chips">
+            <button type="button" class="primary" onclick="exportFullBackup()">
+              <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download JSON Backup</span>
+            </button>
+            <button type="button" onclick="document.getElementById('import-backup-input').click()">
+              <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Restore Backup (.json)</span>
+            </button>
+            <input id="import-backup-input" type="file" accept="application/json,.json" style="display:none;" onchange="handleImportBackup(event)" />
+            <button type="button" onclick="confirmAction('clearLogs')">Clear Daily Logs &amp; Chat</button>
+            <button type="button" class="danger-soft" onclick="confirmAction('resetAll')">Reset to Sample Demo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div><strong>Mediwind</strong> · Paediatric Care &amp; Family Health Portal · Stored locally (<code>mediwind_v1</code>)</div>
+    <div class="chips">
+      <button type="button" class="pillar-link" onclick="switchView('doctor')">Print Doctor Summary</button>
+      <span style="color:var(--border);">|</span>
+      <button type="button" class="pillar-link" onclick="switchView('settings')">Settings &amp; Backup</button>
+    </div>
+  </footer>
+
+  <!-- Custom Accessible Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 id="modal-title">Confirm Action</h3>
+      <p id="modal-body" style="color:var(--muted);font-size:0.91rem;"></p>
+      <div class="chips" style="justify-content:flex-end;">
+        <button type="button" onclick="closeConfirmModal()">Cancel</button>
+        <button type="button" class="danger-soft" id="modal-confirm-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ========================================================================
+       MEDIWIND APPLICATION LOGIC — Profile Avatars, Apollo UI, WHO Curves & Settings
+       ======================================================================== */
+
+    const STORAGE_KEY = "mediwind_v1";
+
+    const COMMUNITY_TOPICS = [
+      "All Topics",
+      "Feeding & Latch",
+      "Sleep & Nights",
+      "Solids & Indian Recipes",
+      "Postpartum & Self-Care",
+      "Vaccines & Clinic Visits"
+    ];
+
+    const RED_FLAGS = [
+      "Fever in a baby under 3 months old",
+      "Difficulty breathing, fast breathing, or chest indrawing",
+      "Bluish or pale lips, tongue, or skin",
+      "Seizures, convulsions, or unusual body stiffness",
+      "Unusually limp, floppy, or very hard to wake",
+      "Signs of dehydration (sunken soft spot, dry mouth, very few wet diapers)",
+      "Red (blood), black (tarry), or chalky-white stool"
+    ];
+
+    const IAP_UIP_VACCINES = [
+      { id: "birth", offsetDays: 0, label: "Birth: BCG, Hepatitis B-1, OPV-0" },
+      { id: "w6", offsetDays: 42, label: "6 Weeks: DTwP/DTaP-1, IPV-1, Hib-1, Hep B-2, Rotavirus-1, PCV-1" },
+      { id: "w10", offsetDays: 70, label: "10 Weeks: DTwP/DTaP-2, IPV-2, Hib-2, Hep B-3, Rotavirus-2, PCV-2" },
+      { id: "w14", offsetDays: 98, label: "14 Weeks: DTwP/DTaP-3, IPV-3, Hib-3, Rotavirus-3, PCV-3" },
+      { id: "m6", offsetDays: 182, label: "6 Months: Influenza-1 (annual), OPV/IPV check" },
+      { id: "m7", offsetDays: 212, label: "7 Months: Influenza-2 (4 weeks after first dose)" },
+      { id: "m9", offsetDays: 274, label: "9 Months: MR-1 (Measles-Rubella), Vitamin A, JE-1 (endemic areas)" },
+      { id: "m12", offsetDays: 365, label: "12 Months: Hepatitis A-1, PCV Booster" },
+      { id: "m15", offsetDays: 456, label: "15 Months: MMR-1, Varicella-1" },
+      { id: "m18", offsetDays: 547, label: "18 Months: DTwP/DTaP Booster-1, IPV Booster, Hib Booster, Hep A-2" }
+    ];
+
+    const WHO_WFA = {
+      months: [0, 3, 6, 9, 12, 18, 24],
+      boy:  { neg2: [2.5, 5.0, 6.4, 7.1, 7.7, 8.8, 9.7], neg1: [2.9, 5.7, 7.1, 8.0, 8.6, 9.8, 10.8], med: [3.3, 6.4, 7.9, 8.9, 9.6, 10.9, 12.2], pos2: [4.4, 8.0, 9.8, 11.0, 12.0, 13.7, 15.3] },
+      girl: { neg2: [2.4, 4.5, 5.7, 6.5, 7.0, 8.1, 9.0], neg1: [2.8, 5.2, 6.5, 7.3, 7.9, 9.1, 10.2], med: [3.2, 5.8, 7.3, 8.2, 8.9, 10.2, 11.5], pos2: [4.2, 7.5, 9.3, 10.5, 11.5, 13.2, 14.8] }
+    };
+
+    const WHO_HFA = {
+      months: [0, 3, 6, 9, 12, 18, 24],
+      boy:  { neg2: [46.1, 57.3, 63.3, 67.5, 71.0, 76.9, 81.7], med: [49.9, 61.4, 67.6, 72.0, 75.7, 82.3, 87.8], pos2: [53.7, 65.5, 71.9, 76.5, 80.5, 87.7, 93.9] },
+      girl: { neg2: [45.6, 55.6, 61.2, 65.3, 68.9, 74.9, 80.0], med: [49.1, 59.8, 65.7, 70.1, 74.0, 80.7, 86.4], pos2: [52.9, 64.0, 70.3, 75.0, 79.2, 86.5, 92.9] }
+    };
+
+    const SYSTEM_PROMPT = `
+You are Helping Hand, a calm, reassuring parenting guidance assistant inside Mediwind for Indian parents.
+Rules:
+1. Provide guidance only—never diagnose, prescribe medicine, or replace a paediatrician.
+2. Enforce the 4-tier clinical safety framework:
+   - Looks Typical: Calmly normalize everyday feeding/sleep variation.
+   - Mildly Below Typical: ONLY when growthTier === "mild" AND hasRedFlags === false, share age-gated Indian home foods (<6m: exclusive breastmilk/formula only, no water/honey/cow's milk/solids; 6-12m: thick moong dal with ghee, sprouted ragi porridge, mashed banana/avocado, soft khichdi, mashed sweet potato; 12m+: soft paneer, curd, lentil soup, soft idli/dosa with ghee, finely ground tolerated nuts).
+   - See a Doctor Soon: When growthTier === "doctor", recommend a paediatrician visit and omit home food tips.
+   - Urgent Care / Red Flags: Whenever hasRedFlags === true or red-flag signs/abnormal stools are mentioned, urge prompt medical/paediatric care and omit home food tips.
+3. Keep replies warm, clear, and concise (under 180 words).
+4. Always end with the exact line:
+"(Guidance only, not medical advice.)"
+`.trim();
+
+    function shiftDays(delta) {
+      const d = new Date();
+      d.setDate(d.getDate() + delta);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function defaultDob() {
+      const d = new Date();
+      d.setMonth(d.getMonth() - 7);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function nowLocalIso() {
+      const d = new Date();
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 16);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getInitials(name, fallback = "M") {
+      const cleaned = String(name || "").trim();
+      if (!cleaned) return fallback;
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function renderAvatarContent(avatarValue, name, fallback = "M") {
+      const val = String(avatarValue || "").trim();
+      if (val.startsWith("data:image/") || val.startsWith("https://") || val.startsWith("http://")) {
+        return `<img src="${escapeHtml(val)}" alt="${escapeHtml(name || "Profile")}" />`;
+      }
+      if (val) {
+        return `<span>${escapeHtml(val)}</span>`;
+      }
+      return `<span>${escapeHtml(getInitials(name, fallback))}</span>`;
+    }
+
+    function createDefaultState() {
+      return {
+        activeView: "home",
+        dark: false,
+        geminiApiKey: "",
+        settings: {
+          comfortText: false,
+          showDisclaimer: true,
+          vaccineReminderDays: 30,
+          defaultAnonymousCommunity: false,
+          shareLogsWithAi: true,
+          careGoals: {
+            feedsPerDay: 6,
+            wetPerDay: 6,
+            sleepHoursPerDay: 13
+          }
+        },
+        profile: {
+          name: "Aarav",
+          sex: "boy",
+          dob: defaultDob(),
+          abha: "",
+          premieWeeks: 0,
+          postVax: false,
+          babyAvatar: "",
+          parentName: "Meera",
+          parentAvatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=180&q=80"
+        },
+        redFlags: [],
+        vaccines: {
+          birth: { done: true, dateGiven: shiftDays(-210) },
+          w6: { done: true, dateGiven: shiftDays(-168) },
+          w10: { done: true, dateGiven: shiftDays(-140) },
+          w14: { done: true, dateGiven: shiftDays(-112) }
+        },
+        customVaccines: [],
+        growth: [
+          { date: shiftDays(-120), weight: 5.8, height: 61.0 },
+          { date: shiftDays(-60), weight: 6.9, height: 66.0 },
+          { date: shiftDays(-4), weight: 7.4, height: 68.5 }
+        ],
+        logs: [
+          { id: 1, ts: shiftDays(-2) + "T08:00", cat: "Feed", detail: "Breastfeed (15 min)", ml: 0, wet: 0, dirty: 0, stool: "normal", sleepMin: 0 },
+          { id: 2, ts: shiftDays(-2) + "T10:15", cat: "Diaper", detail: "Wet (normal)", ml: 0, wet: 1, dirty: 0, stool: "normal", sleepMin: 0 },
+          { id: 3, ts: shiftDays(-2) + "T11:00", cat: "Sleep", detail: "Day Nap (80 min)", ml: 0, wet: 0, dirty: 0, stool: "normal", sleepMin: 80 },
+          { id: 4, ts: shiftDays(-1) + "T09:10", cat: "Feed", detail: "Solids (6m+ Home Food)", ml: 0, wet: 0, dirty: 0, stool: "normal", sleepMin: 0 },
+          { id: 5, ts: shiftDays(-1) + "T13:00", cat: "Feed", detail: "Formula / Milk (90 ml)", ml: 90, wet: 0, dirty: 0, stool: "normal", sleepMin: 0 },
+          { id: 6, ts: shiftDays(-1) + "T14:45", cat: "Diaper", detail: "Wet + Dirty (normal)", ml: 0, wet: 1, dirty: 1, stool: "normal", sleepMin: 0 }
+        ],
+        questions: [
+          "Review weight curve and 9-month MR vaccine timing",
+          "Ask about soft paneer and mashed dal portions"
+        ],
+        communityFilter: "All Topics",
+        communityPosts: [
+          {
+            id: 501,
+            topic: "Solids & Indian Recipes",
+            author: "Ananya (8m baby)",
+            authorAvatar: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=180&q=80",
+            createdAt: "2 days ago",
+            title: "Easy iron-rich breakfast ideas besides plain ragi?",
+            body: "My 8-month-old loves sprouted ragi porridge in the morning, but I'd love to rotate 2–3 other quick Indian breakfast options that are gentle on the tummy.",
+            hugs: 14,
+            huggedByMe: false,
+            expanded: true,
+            replies: [
+              {
+                id: 601,
+                author: "Priya (10m baby)",
+                authorAvatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=180&q=80",
+                time: "1 day ago",
+                text: "Soft mashed poha cooked in a little moong dal water with a drop of ghee was a huge hit for us around 8 months!"
+              },
+              {
+                id: 602,
+                author: "A Caring Mom",
+                authorAvatar: "",
+                time: "1 day ago",
+                text: "Steamed suji (rava) upma made extra soft with mashed carrot and a pinch of jeera powder worked really well too."
+              }
+            ]
+          },
+          {
+            id: 502,
+            topic: "Sleep & Nights",
+            author: "A Caring Mom",
+            authorAvatar: "",
+            createdAt: "3 days ago",
+            title: "Frequent night waking during teething—how are you coping?",
+            body: "Our 7-month-old was sleeping 5-hour stretches, and suddenly wakes every 2 hours wanting comfort feeds. Just feeling exhausted and needed to share with moms who understand.",
+            hugs: 22,
+            huggedByMe: false,
+            expanded: false,
+            replies: [
+              {
+                id: 603,
+                author: "Kavitha (11m baby)",
+                authorAvatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=180&q=80",
+                time: "2 days ago",
+                text: "Sending you a big hug! Teething regressions are temporary even though the nights feel endless. Take daytime naps whenever someone can watch baby for 45 minutes."
+              }
+            ]
+          },
+          {
+            id: 503,
+            topic: "Postpartum & Self-Care",
+            author: "Sneha (6m baby)",
+            authorAvatar: "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=180&q=80",
+            createdAt: "5 days ago",
+            title: "Reminder to drink water and eat warm meals too, mamas",
+            body: "I realized I was tracking every single feed for my baby while skipping my own lunch until 3 PM. Keeping a flask of warm jeera water and roasted makhana next to my feeding chair has helped so much.",
+            hugs: 31,
+            huggedByMe: false,
+            expanded: false,
+            replies: []
+          }
+        ],
+        chat: [
+          {
+            role: "bot",
+            text: "Namaste! I'm Helping Hand. Ask me about daily feeding and sleep rhythms, gentle Indian food ideas for mild growth dips, or questions for your paediatrician.\n\n(Guidance only, not medical advice.)",
+            saved: false
+          }
+        ]
+      };
+    }
+
+    function normalizeState(parsed) {
+      const base = createDefaultState();
+      if (!parsed || typeof parsed !== "object") return base;
+      const parsedSettings = parsed.settings || {};
+      return {
+        ...base,
+        ...parsed,
+        settings: {
+          ...base.settings,
+          ...parsedSettings,
+          careGoals: {
+            ...base.settings.careGoals,
+            ...(parsedSettings.careGoals || {})
+          }
+        },
+        profile: { ...base.profile, ...(parsed.profile || {}) },
+        vaccines: { ...base.vaccines, ...(parsed.vaccines || {}) },
+        customVaccines: Array.isArray(parsed.customVaccines) ? parsed.customVaccines : base.customVaccines,
+        growth: Array.isArray(parsed.growth) ? parsed.growth : base.growth,
+        logs: Array.isArray(parsed.logs) ? parsed.logs : base.logs,
+        questions: Array.isArray(parsed.questions) ? parsed.questions : base.questions,
+        communityPosts: Array.isArray(parsed.communityPosts) ? parsed.communityPosts : base.communityPosts,
+        chat: Array.isArray(parsed.chat) && parsed.chat.length > 0 ? parsed.chat : base.chat
+      };
+    }
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        return normalizeState(JSON.parse(raw));
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    let appState = loadInitialState();
+    let activeTimer = null;
+    let timerInterval = null;
+    let weightChartInstance = null;
+    let heightChartInstance = null;
+    let pendingModalAction = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-banner");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = "inline-flex";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = "none"; }, 2400);
+    }
+
+    function saveStorageOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch {
+        showToast("Storage limit reached — try a smaller photo");
+      }
+    }
+
+    function applyVisualPreferences() {
+      document.body.classList.toggle("dark", !!appState.dark);
+      document.documentElement.classList.toggle("comfort-text", !!(appState.settings && appState.settings.comfortText));
+      const strip = document.getElementById("clinical-disclaimer-strip");
+      if (strip) {
+        strip.style.display = (appState.settings && appState.settings.showDisclaimer === false) ? "none" : "flex";
+      }
+    }
+
+    function persistAndRender() {
+      saveStorageOnly();
+      applyVisualPreferences();
+      renderAll();
+    }
+
+    function toggleTheme() {
+      appState.dark = !appState.dark;
+      persistAndRender();
+    }
+
+    function setThemeMode(isDark) {
+      appState.dark = !!isDark;
+      persistAndRender();
+      showToast(isDark ? "Dark theme enabled" : "Light theme enabled");
+    }
+
+    function switchView(viewName) {
+      const validViews = ["home", "profile", "vaccines", "growth", "log", "doctor", "assistant", "circle", "settings"];
+      const target = validViews.includes(viewName) ? viewName : "home";
+      appState.activeView = target;
+      saveStorageOnly();
+
+      document.querySelectorAll(".view-section").forEach((sec) => {
+        sec.classList.toggle("active", sec.id === `view-${target}`);
+      });
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === target);
+      });
+      const settingsBtn = document.getElementById("header-settings-btn");
+      if (settingsBtn) {
+        settingsBtn.classList.toggle("active", target === "settings");
+      }
+
+      if (target === "growth") {
+        renderGrowthCharts();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* Profile Image Upload, Square Crop & Compression */
+    function resizeImageFileToDataUrl(file, maxSize = 240, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Read error"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Invalid image"));
+          img.onload = () => {
+            const side = Math.min(img.width, img.height);
+            const sx = Math.floor((img.width - side) / 2);
+            const sy = Math.floor((img.height - side) / 2);
+            const canvas = document.createElement("canvas");
+            canvas.width = maxSize;
+            canvas.height = maxSize;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAvatarUpload(event, target) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      try {
+        const dataUrl = await resizeImageFileToDataUrl(file, 240, 0.82);
+        if (target === "parent") {
+          appState.profile.parentAvatar = dataUrl;
+          showToast("Parent profile photo updated");
+        } else {
+          appState.profile.babyAvatar = dataUrl;
+          showToast("Baby profile photo updated");
+        }
+        persistAndRender();
+      } catch {
+        showToast("Could not process image file");
+      }
+    }
+
+    function setPresetAvatar(target, emoji) {
+      if (target === "parent") {
+        appState.profile.parentAvatar = emoji;
+        showToast("Parent avatar updated");
+      } else {
+        appState.profile.babyAvatar = emoji;
+        showToast("Baby avatar updated");
+      }
+      persistAndRender();
+    }
+
+    function clearAvatar(target) {
+      if (target === "parent") {
+        appState.profile.parentAvatar = "";
+        showToast("Parent photo removed");
+      } else {
+        appState.profile.babyAvatar = "";
+        showToast("Baby photo removed");
+      }
+      persistAndRender();
+    }
+
+    function getAllVaccines() {
+      return [...IAP_UIP_VACCINES, ...(appState.customVaccines || [])];
+    }
+
+    function getAges() {
+      const parsedDob = new Date(appState.profile.dob || defaultDob());
+      const dob = isNaN(parsedDob.getTime()) ? new Date(defaultDob()) : parsedDob;
+      const diffDays = Math.max(0, Math.floor((new Date() - dob) / 86400000));
+      const months = Math.floor(diffDays / 30.4375);
+      const premie = Math.max(0, Number(appState.profile.premieWeeks || 0));
+      const corrDays = Math.max(0, diffDays - premie * 7);
+      const corrMonths = Math.floor(corrDays / 30.4375);
+      return { dob, diffDays, months, premie, corrDays, corrMonths };
+    }
+
+    function getThirtyDayGain() {
+      if (!appState.growth || appState.growth.length < 2) return null;
+      const sorted = [...appState.growth].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const latest = sorted[sorted.length - 1];
+      const prev = sorted[sorted.length - 2];
+      const days = Math.max(1, Math.round((new Date(latest.date) - new Date(prev.date)) / 86400000));
+      const gramsPer30d = Math.round(((Number(latest.weight) - Number(prev.weight)) / days) * 30 * 1000);
+      return { gramsPer30d, days, stalled: Number(latest.weight) <= Number(prev.weight) && days >= 21 };
+    }
+
+    function getGrowthStatus() {
+      const ages = getAges();
+      if (!appState.growth || appState.growth.length === 0) {
+        return { tier: "typical", label: "Looks Typical", reason: "No growth measurements logged yet." };
+      }
+      const sorted = [...appState.growth].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const latest = sorted[sorted.length - 1];
+      const ref = WHO_WFA[appState.profile.sex] || WHO_WFA.boy;
+      const idx = ref.months.reduce(
+        (best, m, i) => (Math.abs(m - ages.corrMonths) < Math.abs(ref.months[best] - ages.corrMonths) ? i : best),
+        0
+      );
+      const w = Number(latest.weight);
+      const gain = getThirtyDayGain();
+
+      if (w < ref.neg2[idx]) {
+        return {
+          tier: "doctor",
+          label: "See a Doctor Soon",
+          reason: `Weight (${w} kg) is below WHO -2 SD (${ref.neg2[idx]} kg) around ${ages.corrMonths} months corrected age.`
+        };
+      }
+      if (gain && gain.stalled) {
+        return {
+          tier: "doctor",
+          label: "See a Doctor Soon",
+          reason: `Weight gain has plateaued across ${gain.days} days (${gain.gramsPer30d} g/month).`
+        };
+      }
+      if (w < ref.neg1[idx]) {
+        return {
+          tier: "mild",
+          label: "Mildly Below Typical",
+          reason: `Weight (${w} kg) is gently between WHO -1 SD (${ref.neg1[idx]} kg) and -2 SD (${ref.neg2[idx]} kg).`
+        };
+      }
+      return {
+        tier: "typical",
+        label: "Looks Typical",
+        reason: `Weight (${w} kg) tracks comfortably within WHO reference bands.`
+      };
+    }
+
+    function getSevenDayAverages() {
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 7);
+      const recent = (appState.logs || []).filter((l) => new Date(l.ts) >= cutoff);
+      const daysSet = new Set(recent.map((l) => String(l.ts || "").slice(0, 10)).filter(Boolean));
+      const denom = Math.max(1, daysSet.size);
+
+      const feeds = recent.filter((l) => l.cat === "Feed").length;
+      const ml = recent.reduce((sum, l) => sum + (Number(l.ml) || 0), 0);
+      const wet = recent.reduce((sum, l) => sum + (Number(l.wet) || 0), 0);
+      const sleepMin = recent.reduce((sum, l) => sum + (Number(l.sleepMin) || 0), 0);
+
+      return {
+        activeDays: daysSet.size,
+        avgFeedsPerDay: (feeds / denom).toFixed(1),
+        avgMlPerDay: Math.round(ml / denom),
+        avgWetPerDay: (wet / denom).toFixed(1),
+        avgSleepHoursPerDay: (sleepMin / 60 / denom).toFixed(1)
+      };
+    }
+
+    function getOverallTriage() {
+      const hasAbnormalStool = (appState.logs || []).some((l) => l.stool && l.stool !== "normal");
+      if ((appState.redFlags && appState.redFlags.length > 0) || hasAbnormalStool) {
+        return {
+          level: "urgent",
+          badge: "b-alert",
+          dotClass: "alert",
+          title: "Urgent Care / Red Flag Active",
+          text: "A red-flag symptom or unusual stool color (red, black, or chalky-white) is checked. Contact a paediatrician or urgent care promptly."
+        };
+      }
+      const g = getGrowthStatus();
+      if (g.tier === "doctor") {
+        return {
+          level: "doctor",
+          badge: "b-warn",
+          dotClass: "warn",
+          title: "See a Doctor Soon",
+          text: `${g.reason} Schedule a paediatrician visit for personalized evaluation.`
+        };
+      }
+      if (g.tier === "mild") {
+        return {
+          level: "mild",
+          badge: "b-warn",
+          dotClass: "warn",
+          title: "Mildly Below Typical — Gentle Nutrition Guidance",
+          text: `${g.reason} No red flags are active; age-gated Indian home food ideas are available in WHO Growth & Food.`
+        };
+      }
+      return {
+        level: "typical",
+        badge: "b-good",
+        dotClass: "",
+        title: "Looks Typical",
+        text: "Current growth readings and daily logs show steady patterns with no red flags."
+      };
+    }
+
+    /* Profile Handlers */
+    function saveProfileForm() {
+      appState.profile.parentName = document.getElementById("p-parent-name").value.trim() || "Parent";
+      appState.profile.name = document.getElementById("p-name").value.trim() || "Baby";
+      appState.profile.sex = document.getElementById("p-sex").value === "girl" ? "girl" : "boy";
+      appState.profile.dob = document.getElementById("p-dob").value || defaultDob();
+      appState.profile.abha = document.getElementById("p-abha").value.trim();
+      appState.profile.premieWeeks = Math.max(0, Math.min(16, Number(document.getElementById("p-premie").value || 0)));
+      appState.profile.postVax = !!document.getElementById("p-postvax").checked;
+      persistAndRender();
+      showToast("Family & baby profile saved");
+    }
+
+    /* Vaccine Handlers */
+    function toggleVaccine(id) {
+      const cur = appState.vaccines[id] || {};
+      const nextDone = !cur.done;
+      appState.vaccines[id] = {
+        ...cur,
+        done: nextDone,
+        dateGiven: nextDone ? (cur.dateGiven || new Date().toISOString().slice(0, 10)) : ""
+      };
+      persistAndRender();
+    }
+
+    function setVaccineDateGiven(id, val) {
+      const cur = appState.vaccines[id] || {};
+      appState.vaccines[id] = {
+        ...cur,
+        done: Boolean(val),
+        dateGiven: val
+      };
+      persistAndRender();
+    }
+
+    function addCustomVaccine() {
+      const nameEl = document.getElementById("custom-vax-name");
+      const dateEl = document.getElementById("custom-vax-date");
+      const name = nameEl.value.trim();
+      const date = dateEl.value;
+      if (!name || !date) {
+        showToast("Enter both vaccine name and date");
+        return;
+      }
+      const dob = getAges().dob;
+      const offsetDays = Math.round((new Date(date) - dob) / 86400000);
+      appState.customVaccines.push({
+        id: "custom_" + Date.now(),
+        offsetDays,
+        label: `Custom: ${name}`
+      });
+      nameEl.value = "";
+      dateEl.value = "";
+      persistAndRender();
+      showToast("Custom vaccine added");
+    }
+
+    function exportVaccinesICS() {
+      const dob = getAges().dob;
+      const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mediwind Baby Care//EN"];
+      getAllVaccines().forEach((v) => {
+        const due = new Date(dob);
+        due.setDate(due.getDate() + v.offsetDays);
+        const ymd = due.toISOString().slice(0, 10).replace(/-/g, "");
+        lines.push("BEGIN:VEVENT", `DTSTART;VALUE=DATE:${ymd}`, `SUMMARY:${v.label}`, "END:VEVENT");
+      });
+      lines.push("END:VCALENDAR");
+      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(appState.profile.name || "baby").toLowerCase().replace(/[^a-z0-9-_]+/gi, "-")}-mediwind-vaccines.ics`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Exported .ics calendar");
+    }
+
+    /* Growth Handlers */
+    function addGrowthEntry() {
+      const date = document.getElementById("g-date").value;
+      const weight = parseFloat(document.getElementById("g-weight").value);
+      const height = parseFloat(document.getElementById("g-height").value);
+      if (!date || isNaN(weight) || weight <= 0) {
+        showToast("Enter a valid weight in kg");
+        return;
+      }
+      appState.growth.push({
+        date,
+        weight: Number(weight.toFixed(2)),
+        height: isNaN(height) || height <= 0 ? null : Number(height.toFixed(1))
+      });
+      appState.growth.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      document.getElementById("g-weight").value = "";
+      document.getElementById("g-height").value = "";
+      persistAndRender();
+      showToast("Growth reading saved");
+    }
+
+    function deleteGrowthEntry(idx) {
+      appState.growth.splice(idx, 1);
+      persistAndRender();
+    }
+
+    /* Daily Log & Timer Handlers */
+    function startTimer(kind) {
+      activeTimer = { kind, startedAt: Date.now() };
+      clearInterval(timerInterval);
+      renderTimerBanner();
+      timerInterval = setInterval(renderTimerBanner, 1000);
+      showToast(`${kind} timer started`);
+    }
+
+    function stopTimer(cancelOnly) {
+      if (!activeTimer) return;
+      const mins = Math.max(1, Math.round((Date.now() - activeTimer.startedAt) / 60000));
+      const kind = activeTimer.kind;
+      activeTimer = null;
+      clearInterval(timerInterval);
+      renderTimerBanner();
+      if (cancelOnly) return;
+
+      if (kind === "Breastfeed") {
+        logFeed(`Breastfeed (${mins} min)`, 0);
+      } else {
+        logSleep("Tracked Sleep", mins);
+      }
+    }
+
+    function renderTimerBanner() {
+      const card = document.getElementById("active-timer-card");
+      if (!card) return;
+      if (!activeTimer) {
+        card.style.display = "none";
+        return;
+      }
+      const sec = Math.floor((Date.now() - activeTimer.startedAt) / 1000);
+      const mins = Math.floor(sec / 60);
+      const rem = String(sec % 60).padStart(2, "0");
+      card.style.display = "flex";
+      card.style.justifyContent = "space-between";
+      card.style.alignItems = "center";
+      card.style.flexWrap = "wrap";
+      card.style.gap = "10px";
+      card.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <strong style="color:var(--good);">${escapeHtml(activeTimer.kind)} Timer Running:</strong>
+          <span style="font-size:1.15rem;font-weight:700;">${mins}m ${rem}s</span>
+        </div>
+        <div class="chips">
+          <button type="button" class="primary" onclick="stopTimer(false)">Finish &amp; Save</button>
+          <button type="button" onclick="stopTimer(true)">Cancel</button>
+        </div>
+      `;
+    }
+
+    function logFeed(detail, ml) {
+      appState.logs.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        ts: nowLocalIso(),
+        cat: "Feed",
+        detail: ml > 0 ? `${detail} (${ml} ml)` : detail,
+        ml: Number(ml || 0),
+        wet: 0,
+        dirty: 0,
+        stool: "normal",
+        sleepMin: 0
+      });
+      persistAndRender();
+      showToast("Feed logged");
+    }
+
+    function logCustomBottleMl() {
+      const inp = document.getElementById("custom-bottle-ml");
+      const val = parseInt(inp.value, 10);
+      if (!val || val <= 0) return;
+      inp.value = "";
+      logFeed("Formula / Milk", val);
+    }
+
+    function logDiaper(kind, stool) {
+      appState.logs.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        ts: nowLocalIso(),
+        cat: "Diaper",
+        detail: `${kind} (${stool})`,
+        ml: 0,
+        wet: kind.includes("Wet") ? 1 : 0,
+        dirty: kind.includes("Dirty") ? 1 : 0,
+        stool,
+        sleepMin: 0
+      });
+      persistAndRender();
+      showToast(stool !== "normal" ? "Diaper logged — urgent stool flag active" : "Diaper logged");
+    }
+
+    function logSleep(label, sleepMin) {
+      appState.logs.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        ts: nowLocalIso(),
+        cat: "Sleep",
+        detail: `${label} (${sleepMin} min)`,
+        ml: 0,
+        wet: 0,
+        dirty: 0,
+        stool: "normal",
+        sleepMin
+      });
+      persistAndRender();
+      showToast("Sleep logged");
+    }
+
+    function deleteCareLog(id) {
+      appState.logs = appState.logs.filter((l) => l.id !== id);
+      persistAndRender();
+    }
+
+    /* Doctor Summary Handlers */
+    function addDoctorQuestion() {
+      const inp = document.getElementById("doctor-q-input");
+      const text = inp.value.trim();
+      if (!text) return;
+      appState.questions.push(text);
+      inp.value = "";
+      persistAndRender();
+      showToast("Added doctor question");
+    }
+
+    function removeDoctorQuestion(idx) {
+      appState.questions.splice(idx, 1);
+      persistAndRender();
+    }
+
+    function copyDoctorSummary() {
+      const text = document.getElementById("doctor-summary-body").innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast("Doctor summary copied");
+    }
+
+    /* Mothers' Circle Community Handlers */
+    function setCommunityFilter(topic) {
+      appState.communityFilter = topic;
+      persistAndRender();
+    }
+
+    function createCommunityPost() {
+      const topic = document.getElementById("comm-topic").value;
+      const authorInp = document.getElementById("comm-author");
+      const titleInp = document.getElementById("comm-title");
+      const bodyInp = document.getElementById("comm-body");
+      const isAnon = !!document.getElementById("comm-anon").checked;
+
+      const title = titleInp.value.trim();
+      const body = bodyInp.value.trim();
+      if (!title || !body) {
+        showToast("Please enter both a title and your message");
+        return;
+      }
+
+      const rawAuthor = authorInp.value.trim();
+      const defaultParentLabel = appState.profile.parentName
+        ? `${appState.profile.parentName} (${appState.profile.name || "Baby"}'s Mom)`
+        : `${appState.profile.name || "Baby"}'s Mom`;
+
+      const displayAuthor = isAnon ? "A Caring Mom" : (rawAuthor || defaultParentLabel);
+      const authorAvatar = isAnon ? "" : (appState.profile.parentAvatar || "");
+
+      appState.communityPosts.unshift({
+        id: Date.now(),
+        topic,
+        author: displayAuthor,
+        authorAvatar,
+        createdAt: "Just now",
+        title,
+        body,
+        hugs: 1,
+        huggedByMe: true,
+        expanded: true,
+        replies: []
+      });
+
+      titleInp.value = "";
+      bodyInp.value = "";
+      appState.communityFilter = "All Topics";
+      persistAndRender();
+      showToast("Discussion posted to Mothers' Circle");
+    }
+
+    function togglePostHug(postId) {
+      const post = (appState.communityPosts || []).find((p) => p.id === postId);
+      if (!post) return;
+      post.huggedByMe = !post.huggedByMe;
+      post.hugs = Math.max(0, (Number(post.hugs) || 0) + (post.huggedByMe ? 1 : -1));
+      persistAndRender();
+    }
+
+    function togglePostReplies(postId) {
+      const post = (appState.communityPosts || []).find((p) => p.id === postId);
+      if (!post) return;
+      post.expanded = !post.expanded;
+      persistAndRender();
+    }
+
+    function addCommunityReply(postId) {
+      const post = (appState.communityPosts || []).find((p) => p.id === postId);
+      const inp = document.getElementById(`reply-input-${postId}`);
+      const anonCb = document.getElementById(`reply-anon-${postId}`);
+      if (!post || !inp) return;
+
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const isAnon = anonCb && anonCb.checked;
+      const defaultParentLabel = appState.profile.parentName
+        ? `${appState.profile.parentName} (${appState.profile.name || "Baby"}'s Mom)`
+        : `${appState.profile.name || "Baby"}'s Mom`;
+
+      const author = isAnon ? "A Caring Mom" : defaultParentLabel;
+      const authorAvatar = isAnon ? "" : (appState.profile.parentAvatar || "");
+
+      post.replies = post.replies || [];
+      post.replies.push({
+        id: Date.now(),
+        author,
+        authorAvatar,
+        time: "Just now",
+        text
+      });
+      post.expanded = true;
+      inp.value = "";
+      persistAndRender();
+      showToast("Supportive reply added");
+    }
+
+    /* Settings & Backup Handlers */
+    function updateSetting(key, value) {
+      appState.settings = appState.settings || {};
+      appState.settings[key] = value;
+      persistAndRender();
+      showToast("Setting updated");
+    }
+
+    function updateCareGoal(key, value) {
+      const num = parseFloat(value);
+      if (isNaN(num) || num <= 0) return;
+      appState.settings = appState.settings || {};
+      appState.settings.careGoals = appState.settings.careGoals || {};
+      appState.settings.careGoals[key] = num;
+      persistAndRender();
+      showToast("Care target updated");
+    }
+
+    function toggleApiKeyVisibility() {
+      const inp = document.getElementById("gemini-api-key-input");
+      const btn = document.getElementById("toggle-key-vis-btn");
+      if (!inp || !btn) return;
+      const isHidden = inp.type === "password";
+      inp.type = isHidden ? "text" : "password";
+      btn.textContent = isHidden ? "Hide" : "Show";
+    }
+
+    function saveGeminiKey(val) {
+      appState.geminiApiKey = String(val || "").trim();
+      persistAndRender();
+      if (appState.geminiApiKey) {
+        showToast("Gemini API key saved locally");
+      }
+    }
+
+    function exportFullBackup() {
+      const payload = JSON.stringify(appState, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `mediwind-backup-${dateStr}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Full JSON backup downloaded");
+    }
+
+    function handleImportBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          if (!parsed || typeof parsed !== "object" || !parsed.profile) {
+            showToast("Invalid Mediwind backup file");
+            return;
+          }
+          appState = normalizeState(parsed);
+          persistAndRender();
+          showToast("Backup restored successfully");
+        } catch {
+          showToast("Could not read JSON backup");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmAction(actionType) {
+      const modal = document.getElementById("confirm-modal");
+      const title = document.getElementById("modal-title");
+      const body = document.getElementById("modal-body");
+      const btn = document.getElementById("modal-confirm-btn");
+      if (!modal || !title || !body || !btn) return;
+
+      pendingModalAction = actionType;
+      if (actionType === "clearLogs") {
+        title.textContent = "Clear Daily Logs & Chat History?";
+        body.textContent = "This removes all daily feed, diaper, sleep logs and Helping Hand chat messages. Your baby profile, photos, vaccines, and WHO growth readings will remain safe.";
+        btn.textContent = "Clear Logs & Chat";
+      } else {
+        title.textContent = "Reset Everything to Sample Demo?";
+        body.textContent = "This restores all Mediwind data, settings, and community posts back to the initial sample state. Download a JSON backup first if you want to keep your entries.";
+        btn.textContent = "Reset Everything";
+      }
+      modal.classList.add("open");
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById("confirm-modal");
+      if (modal) modal.classList.remove("open");
+      pendingModalAction = null;
+    }
+
+    document.getElementById("modal-confirm-btn").addEventListener("click", () => {
+      if (pendingModalAction === "clearLogs") {
+        appState.logs = [];
+        appState.chat = createDefaultState().chat;
+        persistAndRender();
+        showToast("Daily logs and chat cleared");
+      } else if (pendingModalAction === "resetAll") {
+        appState = createDefaultState();
+        appState.activeView = "settings";
+        persistAndRender();
+        showToast("Reset to sample demo state");
+      }
+      closeConfirmModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeConfirmModal();
+    });
+
+    /* Helping Hand AI Handlers */
+    function askPreset(text) {
+      document.getElementById("chat-msg-input").value = text;
+      sendHelpingHandMessage();
+    }
+
+    function saveReplyToDoctor(index) {
+      const msg = appState.chat[index];
+      if (!msg || msg.saved) return;
+      const snippet = String(msg.text || "").replace(/\s+/g, " ").slice(0, 95);
+      appState.questions.push(`Follow up: ${snippet}...`);
+      msg.saved = true;
+      persistAndRender();
+      showToast("Saved to Doctor Notes");
+    }
+
+    function buildOfflineFallbackReply(ages, growth, triage) {
+      if (triage.level === "urgent") {
+        return "A red-flag sign or unusual stool color is currently marked. Please reach out to your paediatrician or urgent medical care promptly rather than relying on home adjustments.\n\n(Guidance only, not medical advice.)";
+      }
+      if (growth.tier === "mild") {
+        const foodNote = ages.corrMonths < 6
+          ? "Under 6 months, frequent breastmilk or formula feeds remain the priority (no water, honey, cow's milk, or solids)."
+          : ages.corrMonths < 12
+            ? "For 6–12 months, gentle home options include thick moong dal with drops of ghee, ragi porridge, mashed banana, or soft khichdi."
+            : "For 12+ months, soft paneer, thick curd, lentil soup, or soft idli/dosa with ghee can support balanced meals.";
+        return `For a ${ages.months}-month-old with mildly below-typical weight (${growth.reason}) and no red flags: ${foodNote} Share your growth chart at your next check-up.\n\n(Guidance only, not medical advice.)`;
+      }
+      return `For a ${ages.months}-month-old (${growth.label}), day-to-day shifts in feed length or nap timing are often normal when wet diapers and alertness stay steady. Bring any specific concerns to your paediatrician.\n\n(Guidance only, not medical advice.)`;
+    }
+
+    async function sendHelpingHandMessage() {
+      const inp = document.getElementById("chat-msg-input");
+      const sendBtn = document.getElementById("chat-send-btn");
+      const text = inp.value.trim();
+      if (!text) return;
+
+      inp.value = "";
+      sendBtn.disabled = true;
+      appState.chat.push({ role: "user", text, saved: false });
+      persistAndRender();
+
+      const ages = getAges();
+      const growth = getGrowthStatus();
+      const triage = getOverallTriage();
+      const avgs = getSevenDayAverages();
+      const includeLogs = !(appState.settings && appState.settings.shareLogsWithAi === false);
+
+      const contextLine = [
+        `Baby Age: ${ages.months}m`,
+        ages.premie > 0 ? `Corrected Age: ${ages.corrMonths}m` : null,
+        `Growth Tier: ${growth.tier}`,
+        `Has Red Flags: ${triage.level === "urgent"}`,
+        includeLogs ? `7d Avg: ${avgs.avgFeedsPerDay} feeds/day, ${avgs.avgMlPerDay} ml/day, ${avgs.avgWetPerDay} wet/day` : null
+      ]
+        .filter(Boolean)
+        .join(" | ");
+
+      const recentHistory = appState.chat
+        .slice(-7)
+        .map((m) => `${m.role === "user" ? "Parent" : "Helping Hand"}: ${m.text}`)
+        .join("\n");
+
+      const fullPrompt = `Anonymized Context: [${contextLine}]\n\nConversation:\n${recentHistory}\n\nParent: ${text}`;
+
+      try {
+        let replyText = null;
+        try {
+          const proxyRes = await fetch("/api/helping-hand", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: text,
+              history: appState.chat.slice(-7),
+              context: {
+                ageMonths: ages.months,
+                correctedAgeMonths: ages.premie > 0 ? ages.corrMonths : null,
+                growthTier: growth.tier,
+                hasRedFlags: triage.level === "urgent",
+                sevenDayAvgFeeds: includeLogs ? `${avgs.avgFeedsPerDay} feeds/day (${avgs.avgMlPerDay} ml/day)` : null,
+                sevenDayAvgWetDiapers: includeLogs ? `${avgs.avgWetPerDay} wet/day` : null
+              }
+            })
+          });
+          if (proxyRes.ok) {
+            const proxyData = await proxyRes.json();
+            replyText = proxyData && proxyData.reply ? proxyData.reply : null;
+          }
+        } catch {
+          // Ignore proxy failure and try optional client key or fallback
+        }
+
+        if (!replyText) {
+          const apiKey = appState.geminiApiKey || "";
+          if (!apiKey) {
+            throw new Error("No client Gemini key configured");
+          }
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+                contents: [{ role: "user", parts: [{ text: fullPrompt }] }],
+                generationConfig: { temperature: 0.4 }
+              })
+            }
+          );
+          const data = await res.json();
+          replyText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
+            ? data.candidates[0].content.parts[0].text
+            : null;
+          if (!res.ok || !replyText) {
+            throw new Error("Gemini response missing");
+          }
+        }
+
+        const ensuredFooter = replyText.includes("(Guidance only, not medical advice.)")
+          ? replyText
+          : `${replyText.trim()}\n\n(Guidance only, not medical advice.)`;
+        appState.chat.push({ role: "bot", text: ensuredFooter, saved: false });
+      } catch {
+        appState.chat.push({
+          role: "bot",
+          text: buildOfflineFallbackReply(ages, growth, triage),
+          saved: false
+        });
+      } finally {
+        sendBtn.disabled = false;
+        persistAndRender();
+      }
+    }
+
+    /* Render All Views Safely */
+    function renderAll() {
+      try {
+        const p = appState.profile;
+        const s = appState.settings || createDefaultState().settings;
+        const goals = s.careGoals || { feedsPerDay: 6, wetPerDay: 6, sleepHoursPerDay: 13 };
+        const ages = getAges();
+        const triage = getOverallTriage();
+        const growth = getGrowthStatus();
+        const gain = getThirtyDayGain();
+        const avgs = getSevenDayAverages();
+        const latestGrowth = appState.growth[appState.growth.length - 1];
+
+        const parentName = p.parentName || "Parent";
+        const babyName = p.name || "Baby";
+        const corrStr = ages.premie > 0 ? ` · Corr ${ages.corrMonths}m` : "";
+
+        // Header & Avatars
+        document.getElementById("header-baby-pill").textContent = `${babyName} · ${ages.months}m${corrStr}`;
+        document.getElementById("header-parent-name").textContent = parentName;
+        document.getElementById("header-baby-avatar").innerHTML = renderAvatarContent(p.babyAvatar, babyName, "B");
+        document.getElementById("header-parent-avatar").innerHTML = renderAvatarContent(p.parentAvatar, parentName, "P");
+
+        const statusDot = document.getElementById("header-status-dot");
+        if (statusDot) {
+          statusDot.className = `status-dot ${triage.dotClass || ""}`.trim();
+        }
+        const utilStatus = document.getElementById("utility-triage-status");
+        if (utilStatus) {
+          utilStatus.textContent = `Status: ${triage.title}`;
+        }
+
+        const themeSvg = document.getElementById("theme-icon-svg");
+        if (themeSvg) {
+          themeSvg.innerHTML = appState.dark
+            ? `<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>`
+            : `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+        }
+
+        const heroOverlay = document.getElementById("hero-live-overlay");
+        if (heroOverlay) {
+          heroOverlay.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="avatar-circle md">${renderAvatarContent(p.babyAvatar, babyName, "B")}</span>
+              <div>
+                <div style="font-size:0.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Active Patient Record</div>
+                <div style="font-weight:700;font-size:0.93rem;">${escapeHtml(babyName)} · ${ages.months}m${escapeHtml(corrStr)}</div>
+              </div>
+            </div>
+            <span class="badge ${triage.badge}">${escapeHtml(triage.title)}</span>
+          `;
+        }
+
+        // 1. Home
+        document.getElementById("home-triage-box").innerHTML = `
+          <span class="badge ${triage.badge}">${escapeHtml(triage.title)}</span>
+          <p style="font-size:0.91rem;margin-top:6px;">${escapeHtml(triage.text)}</p>
+        `;
+        document.getElementById("home-stats-grid").innerHTML = `
+          <div class="stat-box"><div class="stat-lbl">Latest Weight</div><div class="stat-val">${latestGrowth ? escapeHtml(latestGrowth.weight) + " kg" : "—"}</div></div>
+          <div class="stat-box"><div class="stat-lbl">7-Day Avg Feeds / Day</div><div class="stat-val">${escapeHtml(avgs.avgFeedsPerDay)} <span style="font-size:0.78rem;color:var(--muted);font-weight:600;">/ ${escapeHtml(goals.feedsPerDay)}</span></div></div>
+          <div class="stat-box"><div class="stat-lbl">7-Day Avg Wet Diapers</div><div class="stat-val">${escapeHtml(avgs.avgWetPerDay)} <span style="font-size:0.78rem;color:var(--muted);font-weight:600;">/ ${escapeHtml(goals.wetPerDay)}</span></div></div>
+          <div class="stat-box"><div class="stat-lbl">7-Day Avg Sleep</div><div class="stat-val">${escapeHtml(avgs.avgSleepHoursPerDay)} h <span style="font-size:0.78rem;color:var(--muted);font-weight:600;">/ ${escapeHtml(goals.sleepHoursPerDay)}h</span></div></div>
+        `;
+
+        // 2. Profile & Safety + Profile Pictures
+        document.getElementById("p-parent-name").value = parentName;
+        document.getElementById("profile-parent-avatar-preview").innerHTML = renderAvatarContent(p.parentAvatar, parentName, "P");
+        document.getElementById("profile-baby-avatar-preview").innerHTML = renderAvatarContent(p.babyAvatar, babyName, "B");
+        document.getElementById("p-name").value = p.name || "";
+        document.getElementById("p-sex").value = p.sex || "boy";
+        document.getElementById("p-dob").value = p.dob || defaultDob();
+        document.getElementById("p-abha").value = p.abha || "";
+        document.getElementById("p-premie").value = p.premieWeeks || 0;
+        document.getElementById("p-postvax").checked = !!p.postVax;
+        document.getElementById("abha-status-badge").textContent = p.abha ? `ABHA: ${p.abha}` : "ABHA: Not linked";
+        document.getElementById("postvax-comfort-card").style.display = p.postVax ? "grid" : "none";
+
+        const corrDisplay = ages.premie > 0
+          ? `${ages.corrMonths} months (${Math.floor(ages.corrDays / 7)} weeks)`
+          : "Full-term (matches chronological age)";
+
+        document.getElementById("profile-age-grid").innerHTML = `
+          <div class="stat-box"><div class="stat-lbl">Chronological Age</div><div class="stat-val">${ages.months} mo (${ages.diffDays} d)</div></div>
+          <div class="stat-box"><div class="stat-lbl">Corrected Age (Premature)</div><div class="stat-val" style="font-size:1.05rem;">${escapeHtml(corrDisplay)}</div></div>
+          <div class="stat-box"><div class="stat-lbl">Current Triage Tier</div><div style="margin-top:4px;"><span class="badge ${triage.badge}">${escapeHtml(triage.title)}</span></div></div>
+        `;
+
+        const rfList = document.getElementById("redflag-checklist");
+        rfList.innerHTML = "";
+        RED_FLAGS.forEach((flag) => {
+          const isChecked = (appState.redFlags || []).includes(flag);
+          const lbl = document.createElement("label");
+          lbl.className = `rf-option${isChecked ? " checked" : ""}`;
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = isChecked;
+          cb.onchange = () => {
+            appState.redFlags = cb.checked
+              ? [...new Set([...(appState.redFlags || []), flag])]
+              : (appState.redFlags || []).filter((item) => item !== flag);
+            persistAndRender();
+          };
+          const span = document.createElement("span");
+          span.textContent = flag;
+          lbl.append(cb, span);
+          rfList.appendChild(lbl);
+        });
+
+        document.getElementById("profile-triage-box").innerHTML = `
+          <span class="badge ${triage.badge}">${escapeHtml(triage.title)}</span>
+          <p style="font-size:0.91rem;margin-top:6px;">${escapeHtml(triage.text)}</p>
+        `;
+
+        const allVax = getAllVaccines();
+        const doneVaxCount = allVax.filter((v) => appState.vaccines[v.id] && appState.vaccines[v.id].done).length;
+        const achievements = [
+          { title: "Steady Tracker", ok: avgs.activeDays >= 3, desc: `${avgs.activeDays} day(s) of care logs recorded in the last week.` },
+          { title: "Vaccine Champion", ok: doneVaxCount >= 1, desc: `${doneVaxCount} immunization stage(s) marked complete.` },
+          { title: "Growth Monitor", ok: (appState.growth || []).length >= 2, desc: `${(appState.growth || []).length} WHO growth measurement(s) logged.` },
+          { title: "Clinic Ready", ok: (appState.questions || []).length >= 1, desc: `${(appState.questions || []).length} question(s) queued for the paediatrician.` }
+        ];
+
+        document.getElementById("achievements-list").innerHTML = achievements
+          .map(
+            (a) => `
+            <div class="stat-box">
+              <span class="badge ${a.ok ? "b-good" : "b-neutral"}">${a.ok ? "Earned" : "In Progress"}</span>
+              <h3 style="margin-top:6px;">${escapeHtml(a.title)}</h3>
+              <p style="font-size:0.87rem;color:var(--muted);">${escapeHtml(a.desc)}</p>
+            </div>
+          `
+          )
+          .join("");
+
+        // 3. Vaccines
+        const dobDate = ages.dob;
+        const nowDate = new Date();
+        const reminderWindow = Number(s.vaccineReminderDays || 30);
+        let nextSummary = "All listed immunization stages are marked done.";
+        const pctVax = allVax.length ? Math.round((doneVaxCount / allVax.length) * 100) : 0;
+
+        document.getElementById("vaccine-progress-wrap").innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;font-weight:600;">
+            <span>Immunization Progress (${doneVaxCount} of ${allVax.length} stages completed)</span>
+            <span style="color:var(--primary);">${pctVax}%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pctVax}%;"></div></div>
+        `;
+
+        document.getElementById("vaccines-tbody").innerHTML = allVax
+          .slice()
+          .sort((a, b) => a.offsetDays - b.offsetDays)
+          .map((v) => {
+            const due = new Date(dobDate);
+            due.setDate(due.getDate() + v.offsetDays);
+            const dueStr = due.toISOString().slice(0, 10);
+            const rec = appState.vaccines[v.id] || {};
+            const daysLeft = Math.ceil((due - nowDate) / 86400000);
+
+            let badge = `<span class="badge b-neutral">Upcoming</span>`;
+            if (rec.done) {
+              badge = `<span class="badge b-good">Done</span>`;
+            } else if (daysLeft < 0) {
+              badge = `<span class="badge b-alert">Overdue (${Math.abs(daysLeft)}d)</span>`;
+              if (nextSummary.startsWith("All listed")) nextSummary = `Overdue: ${v.label} (due ${dueStr})`;
+            } else if (daysLeft <= reminderWindow) {
+              badge = `<span class="badge b-warn">Due Soon (${daysLeft}d)</span>`;
+              if (nextSummary.startsWith("All listed")) nextSummary = `Due soon: ${v.label} on ${dueStr}`;
+            } else if (nextSummary.startsWith("All listed")) {
+              nextSummary = `Next scheduled: ${v.label} on ${dueStr}`;
+            }
+
+            return `
+              <tr>
+                <td><input type="checkbox" style="width:18px;height:18px;cursor:pointer;accent-color:var(--primary);" ${rec.done ? "checked" : ""} onchange="toggleVaccine('${escapeHtml(v.id)}')" /></td>
+                <td><strong>${escapeHtml(v.label)}</strong></td>
+                <td>${escapeHtml(dueStr)}</td>
+                <td>${badge}</td>
+                <td><input type="date" value="${escapeHtml(rec.dateGiven || "")}" onchange="setVaccineDateGiven('${escapeHtml(v.id)}', this.value)" style="max-width:165px;" /></td>
+              </tr>
+            `;
+          })
+          .join("");
+        document.getElementById("next-vaccine-summary").textContent = nextSummary;
+
+        // 4. Growth & Nutrition
+        const gainStr = gain
+          ? `30-day weight change: ${gain.gramsPer30d >= 0 ? "+" : ""}${gain.gramsPer30d} g/month.`
+          : "Add at least two readings to see 30-day weight gain velocity.";
+        const gPanel = document.getElementById("growth-guidance-panel");
+
+        if (triage.level === "urgent" || growth.tier === "doctor") {
+          gPanel.innerHTML = `
+            <span class="badge b-alert">See a Doctor Soon</span>
+            <h3>Paediatrician Check Recommended</h3>
+            <p style="font-size:0.91rem;">${escapeHtml(triage.level === "urgent" ? triage.text : growth.reason)}</p>
+            <p style="font-size:0.85rem;color:var(--muted);">${escapeHtml(gainStr)} Home food suggestions are paused while red flags or &lt; -2 SD status are present.</p>
+          `;
+        } else if (growth.tier === "mild") {
+          let foodTip = "";
+          let foodImgUrl = "https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=700&q=80";
+          if (ages.corrMonths < 6) {
+            foodTip = "<strong>Under 6 Months:</strong> Offer frequent breastmilk or infant formula feeds (every 2–2.5 hours). Avoid water, honey, cow's milk, or solids before 6 months.";
+            foodImgUrl = "https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&w=700&q=80";
+          } else if (ages.corrMonths < 12) {
+            foodTip = "<strong>6–12 Months:</strong> Alongside milk feeds, offer 2–3 small calorie-dense home meals—thick moong dal with drops of ghee, sprouted ragi porridge, mashed banana/avocado, soft rice-dal khichdi, or mashed sweet potato.";
+          } else {
+            foodTip = "<strong>12+ Months:</strong> Offer 3 small meals and 2 snacks—soft paneer, thick curd, lentil soup, soft idli/dosa with ghee, or finely ground tolerated nuts in porridge.";
+          }
+          gPanel.innerHTML = `
+            <span class="badge b-warn">Mildly Below Typical — Age-Gated Indian Food Ideas</span>
+            <h3>Gentle Home Nutrition Support</h3>
+            <p style="font-size:0.89rem;color:var(--muted);">${escapeHtml(growth.reason)} ${escapeHtml(gainStr)}</p>
+            <div class="nutrition-split">
+              <img src="${foodImgUrl}" alt="Wholesome home nutrition" onerror="this.onerror=null;this.src='https://placehold.co/700x360/fff4df/a65d07?text=Indian+Home+Nutrition';" />
+              <div style="padding:16px;font-size:0.91rem;">${foodTip}</div>
+            </div>
+          `;
+        } else {
+          gPanel.innerHTML = `
+            <span class="badge b-good">Looks Typical</span>
+            <h3>Steady WHO Growth Trajectory</h3>
+            <p style="font-size:0.91rem;">${escapeHtml(growth.reason)}</p>
+            <p style="font-size:0.85rem;color:var(--muted);">${escapeHtml(gainStr)}</p>
+          `;
+        }
+
+        document.getElementById("growth-history-tbody").innerHTML = appState.growth
+          .map(
+            (g, idx) => `
+            <tr>
+              <td>${escapeHtml(g.date)}</td>
+              <td><strong>${escapeHtml(g.weight)} kg</strong></td>
+              <td>${g.height ? escapeHtml(g.height) + " cm" : "—"}</td>
+              <td><button type="button" onclick="deleteGrowthEntry(${idx})">Delete</button></td>
+            </tr>
+          `
+          )
+          .join("");
+
+        if (appState.activeView === "growth") {
+          renderGrowthCharts();
+        }
+
+        // 5. Daily Log
+        document.getElementById("seven-day-grid").innerHTML = `
+          <div class="stat-box"><div class="stat-lbl">Avg Feeds / Day (7d)</div><div class="stat-val">${escapeHtml(avgs.avgFeedsPerDay)} <span style="font-size:0.76rem;color:var(--muted);font-weight:600;">(Goal ${escapeHtml(goals.feedsPerDay)})</span></div></div>
+          <div class="stat-box"><div class="stat-lbl">Avg Bottle Volume / Day</div><div class="stat-val">${escapeHtml(avgs.avgMlPerDay)} ml</div></div>
+          <div class="stat-box"><div class="stat-lbl">Avg Wet Diapers / Day</div><div class="stat-val">${escapeHtml(avgs.avgWetPerDay)} <span style="font-size:0.76rem;color:var(--muted);font-weight:600;">(Goal ${escapeHtml(goals.wetPerDay)})</span></div></div>
+          <div class="stat-box"><div class="stat-lbl">Avg Sleep / Day</div><div class="stat-val">${escapeHtml(avgs.avgSleepHoursPerDay)} h <span style="font-size:0.76rem;color:var(--muted);font-weight:600;">(Goal ${escapeHtml(goals.sleepHoursPerDay)}h)</span></div></div>
+        `;
+
+        document.getElementById("care-log-tbody").innerHTML = appState.logs
+          .map(
+            (l) => `
+            <tr>
+              <td>${escapeHtml(String(l.ts || "").replace("T", " "))}</td>
+              <td><span class="badge b-neutral">${escapeHtml(l.cat)}</span></td>
+              <td>${l.stool !== "normal" ? `<span class="badge b-alert">${escapeHtml(l.detail)}</span>` : escapeHtml(l.detail)}</td>
+              <td><button type="button" onclick="deleteCareLog(${Number(l.id)})">Delete</button></td>
+            </tr>
+          `
+          )
+          .join("");
+
+        // 6. Doctor Summary
+        document.getElementById("doctor-baby-avatar").innerHTML = renderAvatarContent(p.babyAvatar, babyName, "B");
+        document.getElementById("doctor-summary-body").innerHTML = `
+          <div class="grid-2">
+            <div class="stat-box">
+              <div class="stat-lbl">Baby &amp; ABHA Details</div>
+              <p style="margin-top:4px;"><strong>Name:</strong> ${escapeHtml(babyName)} (${escapeHtml(p.sex)})</p>
+              <p><strong>DOB:</strong> ${escapeHtml(p.dob)} (${ages.months}m${ages.premie > 0 ? `, Corrected ${ages.corrMonths}m` : ""})</p>
+              <p><strong>Parent / Guardian:</strong> ${escapeHtml(parentName)}</p>
+              <p><strong>ABHA ID:</strong> ${escapeHtml(p.abha || "Not linked")}</p>
+            </div>
+            <div class="stat-box">
+              <div class="stat-lbl">Triage, Growth &amp; Vaccines</div>
+              <div style="margin:4px 0;"><span class="badge ${triage.badge}">${escapeHtml(triage.title)}</span></div>
+              <p><strong>Latest Weight / Length:</strong> ${latestGrowth ? escapeHtml(latestGrowth.weight) + " kg" : "—"} / ${latestGrowth && latestGrowth.height ? escapeHtml(latestGrowth.height) + " cm" : "—"}</p>
+              <p><strong>Vaccines Done:</strong> ${doneVaxCount} / ${allVax.length} stages</p>
+            </div>
+          </div>
+
+          <div class="stat-box">
+            <div class="stat-lbl">7-Day Care Averages</div>
+            <div class="grid-4" style="margin-top:6px;">
+              <div><strong>Feeds:</strong> ${escapeHtml(avgs.avgFeedsPerDay)} / day</div>
+              <div><strong>Bottle:</strong> ${escapeHtml(avgs.avgMlPerDay)} ml / day</div>
+              <div><strong>Wet Diapers:</strong> ${escapeHtml(avgs.avgWetPerDay)} / day</div>
+              <div><strong>Sleep:</strong> ${escapeHtml(avgs.avgSleepHoursPerDay)} h / day</div>
+            </div>
+          </div>
+
+          <div class="stat-box">
+            <div class="stat-lbl">Questions for the Paediatrician</div>
+            <ul style="margin-left:20px;margin-top:8px;display:grid;gap:6px;">
+              ${(appState.questions || [])
+                .map(
+                  (q, i) => `
+                  <li style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <span>${escapeHtml(q)}</span>
+                    <button type="button" class="no-print" style="min-height:32px;padding:4px 10px;font-size:0.8rem;" onclick="removeDoctorQuestion(${i})">Remove</button>
+                  </li>
+                `
+                )
+                .join("")}
+            </ul>
+          </div>
+        `;
+
+        // 7. Helping Hand Chat
+        const aiModeBadge = document.getElementById("ai-mode-badge");
+        if (aiModeBadge) {
+          aiModeBadge.textContent = appState.geminiApiKey ? "Gemini Key Configured" : "Offline Safe Fallback";
+        }
+
+        const chatBox = document.getElementById("chat-history-box");
+        chatBox.innerHTML = appState.chat
+          .map(
+            (m, idx) => `
+            <div class="msg ${m.role === "user" ? "user" : "bot"}">
+              <div>${escapeHtml(m.text)}</div>
+              ${
+                m.role === "bot"
+                  ? `<div style="margin-top:8px;">
+                      <button type="button" style="min-height:34px;padding:4px 10px;font-size:0.8rem;" onclick="saveReplyToDoctor(${idx})">
+                        ${m.saved ? "Saved to Doctor Notes" : "Save to Doctor Notes"}
+                      </button>
+                    </div>`
+                  : ""
+              }
+            </div>
+          `
+          )
+          .join("");
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        // 8. Mothers' Circle Community (with profile pics!)
+        const commAnonEl = document.getElementById("comm-anon");
+        if (commAnonEl && !commAnonEl.dataset.touched) {
+          commAnonEl.checked = !!s.defaultAnonymousCommunity;
+        }
+        const isComposerAnon = commAnonEl && commAnonEl.checked;
+        document.getElementById("comm-composer-avatar").innerHTML = isComposerAnon
+          ? `<span>A</span>`
+          : renderAvatarContent(p.parentAvatar, parentName, "P");
+        document.getElementById("comm-posting-as-label").textContent = isComposerAnon
+          ? "Posting anonymously as A Caring Mom"
+          : `Posting as ${parentName} with your profile picture`;
+
+        const activeFilter = appState.communityFilter || "All Topics";
+        document.getElementById("comm-filter-chips").innerHTML = COMMUNITY_TOPICS.map(
+          (topic) => `
+            <button type="button" class="${topic === activeFilter ? "primary" : ""}"
+              onclick="setCommunityFilter('${topic.replace(/'/g, "\\'")}')">
+              ${escapeHtml(topic)}
+            </button>
+          `
+        ).join("");
+
+        const filteredPosts = (appState.communityPosts || []).filter(
+          (post) => activeFilter === "All Topics" || post.topic === activeFilter
+        );
+
+        document.getElementById("community-feed-list").innerHTML = filteredPosts.length === 0
+          ? `<div class="card"><p style="color:var(--muted);">No discussions in this topic yet. Start the first conversation above!</p></div>`
+          : filteredPosts
+              .map((post) => {
+                const postId = Number(post.id);
+                const postAvatarHtml = renderAvatarContent(post.authorAvatar, post.author, "M");
+                return `
+                  <article class="post-card">
+                    <div class="post-meta">
+                      <span class="badge b-neutral">${escapeHtml(post.topic)}</span>
+                      <span style="display:inline-flex;align-items:center;gap:8px;">
+                        <span class="avatar-circle" aria-hidden="true">${postAvatarHtml}</span>
+                        <span>Posted by <strong>${escapeHtml(post.author)}</strong> · ${escapeHtml(post.createdAt)}</span>
+                      </span>
+                    </div>
+                    <h3>${escapeHtml(post.title)}</h3>
+                    <p class="post-body">${escapeHtml(post.body)}</p>
+                    <div class="chips">
+                      <button type="button" class="${post.huggedByMe ? "primary" : ""}" onclick="togglePostHug(${postId})">
+                        ${post.huggedByMe ? "Hug Sent" : "Send Hug / Helpful"} (${Number(post.hugs || 0)})
+                      </button>
+                      <button type="button" onclick="togglePostReplies(${postId})">
+                        ${post.expanded ? "Hide Replies" : "Replies"} (${(post.replies || []).length})
+                      </button>
+                    </div>
+                    ${
+                      post.expanded
+                        ? `<div class="replies-box">
+                            ${
+                              (post.replies || []).length === 0
+                                ? `<p style="font-size:0.85rem;color:var(--muted);">No replies yet—share a kind word or tip below.</p>`
+                                : (post.replies || [])
+                                    .map(
+                                      (r) => `
+                                      <div class="reply-item">
+                                        <div style="display:flex;align-items:center;gap:7px;font-size:0.78rem;color:var(--muted);">
+                                          <span class="avatar-circle" style="width:22px;height:22px;font-size:0.65rem;">${renderAvatarContent(r.authorAvatar, r.author, "M")}</span>
+                                          <strong>${escapeHtml(r.author)}</strong> · ${escapeHtml(r.time)}
+                                        </div>
+                                        <div>${escapeHtml(r.text)}</div>
+                                      </div>
+                                    `
+                                    )
+                                    .join("")
+                            }
+                            <div style="display:grid;gap:8px;margin-top:4px;">
+                              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <input id="reply-input-${postId}" type="text" style="flex:1;min-width:210px;"
+                                  placeholder="Write a supportive reply..."
+                                  onkeydown="if(event.key==='Enter') addCommunityReply(${postId})" />
+                                <button type="button" class="primary" onclick="addCommunityReply(${postId})">Reply</button>
+                              </div>
+                              <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.81rem;color:var(--muted);cursor:pointer;">
+                                <input id="reply-anon-${postId}" type="checkbox" style="width:16px;height:16px;accent-color:var(--primary);" ${s.defaultAnonymousCommunity ? "checked" : ""} />
+                                <span>Reply anonymously as "A Caring Mom"</span>
+                              </label>
+                            </div>
+                          </div>`
+                        : ""
+                    }
+                  </article>
+                `;
+              })
+              .join("");
+
+        // 9. Settings View
+        document.getElementById("settings-parent-avatar-preview").innerHTML = renderAvatarContent(p.parentAvatar, parentName, "P");
+        document.getElementById("settings-baby-avatar-preview").innerHTML = renderAvatarContent(p.babyAvatar, babyName, "B");
+        document.getElementById("seg-theme-light").classList.toggle("active", !appState.dark);
+        document.getElementById("seg-theme-dark").classList.toggle("active", !!appState.dark);
+        document.getElementById("set-comfort-text").checked = !!s.comfortText;
+        document.getElementById("set-show-disclaimer").checked = s.showDisclaimer !== false;
+        document.getElementById("set-vax-window").value = String(s.vaccineReminderDays || 30);
+        document.getElementById("set-goal-feeds").value = goals.feedsPerDay || 6;
+        document.getElementById("set-goal-wet").value = goals.wetPerDay || 6;
+        document.getElementById("set-goal-sleep").value = goals.sleepHoursPerDay || 13;
+        document.getElementById("set-anon-default").checked = !!s.defaultAnonymousCommunity;
+        document.getElementById("set-share-ai-logs").checked = s.shareLogsWithAi !== false;
+        document.getElementById("gemini-api-key-input").value = appState.geminiApiKey || "";
+
+        const aiStatusEl = document.getElementById("settings-ai-status");
+        if (aiStatusEl) {
+          aiStatusEl.className = `badge ${appState.geminiApiKey ? "b-good" : "b-neutral"}`;
+          aiStatusEl.textContent = appState.geminiApiKey ? "Live Gemini Key Set" : "Offline Fallback";
+        }
+
+        const bytes = new Blob([JSON.stringify(appState)]).size;
+        const kb = (bytes / 1024).toFixed(1);
+        document.getElementById("settings-storage-summary").innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;">
+            <strong>Local Browser Storage (<code>${STORAGE_KEY}</code>)</strong>
+            <span>${kb} KB used</span>
+          </div>
+          <div style="font-size:0.81rem;color:var(--muted);">
+            ${(appState.growth || []).length} growth readings · ${(appState.logs || []).length} care logs · ${(appState.communityPosts || []).length} circle posts
+          </div>
+        `;
+      } catch (err) {
+        console.error("Mediwind render error:", err);
+      }
+    }
+
+    function renderGrowthCharts() {
+      const wCanvas = document.getElementById("whoWeightCanvas");
+      const hCanvas = document.getElementById("whoHeightCanvas");
+      const wFallback = document.getElementById("weight-chart-fallback");
+      const hFallback = document.getElementById("height-chart-fallback");
+      if (!wCanvas || !hCanvas) return;
+
+      if (typeof Chart === "undefined") {
+        wCanvas.style.display = "none";
+        hCanvas.style.display = "none";
+        if (wFallback) {
+          wFallback.style.display = "block";
+          wFallback.textContent = "Chart library is offline. Latest logged weight readings appear in the table below.";
+        }
+        if (hFallback) {
+          hFallback.style.display = "block";
+          hFallback.textContent = "Chart library is offline. Latest logged length/height readings appear in the table below.";
+        }
+        return;
+      }
+
+      wCanvas.style.display = "block";
+      hCanvas.style.display = "block";
+      if (wFallback) wFallback.style.display = "none";
+      if (hFallback) hFallback.style.display = "none";
+
+      try {
+        const wRef = WHO_WFA[appState.profile.sex] || WHO_WFA.boy;
+        const hRef = WHO_HFA[appState.profile.sex] || WHO_HFA.boy;
+        const dob = getAges().dob;
+        const premieMs = Number(appState.profile.premieWeeks || 0) * 7 * 86400000;
+        const monthMs = 86400000 * 30.4375;
+
+        const styles = getComputedStyle(document.body);
+        const textColor = styles.getPropertyValue("--muted").trim() || "#52687a";
+        const gridColor = styles.getPropertyValue("--border").trim() || "#dce7ef";
+        const pointStroke = styles.getPropertyValue("--text").trim() || "#0f2537";
+        const primaryColor = styles.getPropertyValue("--primary").trim() || "#006d88";
+
+        const wPts = appState.growth.map((g) => ({
+          x: Number(Math.max(0, (new Date(g.date) - dob - premieMs) / monthMs).toFixed(1)),
+          y: Number(g.weight)
+        }));
+
+        const hPts = appState.growth
+          .filter((g) => g.height)
+          .map((g) => ({
+            x: Number(Math.max(0, (new Date(g.date) - dob - premieMs) / monthMs).toFixed(1)),
+            y: Number(g.height)
+          }));
+
+        const commonOptions = (yLabel) => ({
+          responsive: true,
+          plugins: {
+            legend: { labels: { color: textColor, boxWidth: 14, usePointStyle: true } }
+          },
+          scales: {
+            x: {
+              type: "linear",
+              min: 0,
+              max: 24,
+              ticks: { color: textColor },
+              grid: { color: gridColor },
+              title: { display: true, text: "Age (Months)", color: textColor }
+            },
+            y: {
+              ticks: { color: textColor },
+              grid: { color: gridColor },
+              title: { display: true, text: yLabel, color: textColor }
+            }
+          }
+        });
+
+        if (weightChartInstance) weightChartInstance.destroy();
+        weightChartInstance = new Chart(wCanvas, {
+          type: "line",
+          data: {
+            datasets: [
+              { label: "+2 SD", data: wRef.months.map((m, i) => ({ x: m, y: wRef.pos2[i] })), borderColor: "#94a3b8", borderDash: [4, 4], pointRadius: 0 },
+              { label: "Median", data: wRef.months.map((m, i) => ({ x: m, y: wRef.med[i] })), borderColor: primaryColor, pointRadius: 0 },
+              { label: "-1 SD", data: wRef.months.map((m, i) => ({ x: m, y: wRef.neg1[i] })), borderColor: "#e5890a", borderDash: [3, 3], pointRadius: 0 },
+              { label: "-2 SD", data: wRef.months.map((m, i) => ({ x: m, y: wRef.neg2[i] })), borderColor: "#c02828", borderDash: [2, 2], pointRadius: 0 },
+              { label: appState.profile.name || "Baby", data: wPts, borderColor: pointStroke, backgroundColor: primaryColor, pointRadius: 6, tension: 0.2 }
+            ]
+          },
+          options: commonOptions("Weight (kg)")
+        });
+
+        if (heightChartInstance) heightChartInstance.destroy();
+        heightChartInstance = new Chart(hCanvas, {
+          type: "line",
+          data: {
+            datasets: [
+              { label: "+2 SD", data: hRef.months.map((m, i) => ({ x: m, y: hRef.pos2[i] })), borderColor: "#94a3b8", borderDash: [4, 4], pointRadius: 0 },
+              { label: "Median", data: hRef.months.map((m, i) => ({ x: m, y: hRef.med[i] })), borderColor: primaryColor, pointRadius: 0 },
+              { label: "-2 SD", data: hRef.months.map((m, i) => ({ x: m, y: hRef.neg2[i] })), borderColor: "#c02828", borderDash: [2, 2], pointRadius: 0 },
+              { label: appState.profile.name || "Baby", data: hPts, borderColor: pointStroke, backgroundColor: primaryColor, pointRadius: 6, tension: 0.2 }
+            ]
+          },
+          options: commonOptions("Length / Height (cm)")
+        });
+      } catch (err) {
+        console.error("Chart render error:", err);
+      }
+    }
+
+    function bootMediwind() {
+      applyVisualPreferences();
+      const gDate = document.getElementById("g-date");
+      if (gDate && !gDate.value) {
+        gDate.value = new Date().toISOString().slice(0, 10);
+      }
+      const reportDate = document.getElementById("doctor-report-date");
+      if (reportDate) {
+        reportDate.textContent = new Date().toLocaleDateString("en-IN", {
+          day: "numeric", month: "short", year: "numeric"
+        });
+      }
+      const commAnonEl = document.getElementById("comm-anon");
+      if (commAnonEl) {
+        commAnonEl.addEventListener("change", () => {
+          commAnonEl.dataset.touched = "1";
+          renderAll();
+        });
+      }
+      renderAll();
+      switchView(appState.activeView || "home");
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootMediwind);
+    } else {
+      bootMediwind();
+    }
+  </script>
+</body>
+</html>
